@@ -1725,7 +1725,12 @@
         // Tên hiển thị trong giỏ/bill: "Sữa chua – Dâu tây". Bỏ tiền tố nếu tên món đã bắt đầu bằng danh mục.
         function fullName(item) {
             const label = catLabel(item.cat);
-            if (!label || normalize(item.name).startsWith(normalize(label))) return item.name;
+            if (!label) return item.name;
+            // Tên món đã mở đầu bằng 1-2 từ đầu của danh mục (vd "Trà sữa ...") thì không thêm tiền tố nữa
+            const words = normalize(label).split(/\s+/);
+            const head = words.slice(0, Math.min(2, words.length)).join(' ');
+            const n = normalize(item.name);
+            if (n === head || n.startsWith(head + ' ')) return item.name;
             return label + ' – ' + item.name;
         }
         function splitName(full) {
