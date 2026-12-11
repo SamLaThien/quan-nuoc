@@ -1707,6 +1707,11 @@
             }
 
             currentOrder = JSON.parse(localStorage.getItem(shop.storageKey)) || [];
+            // Giỏ cũ chưa có danh mục: tự tìm lại theo tên món
+            currentOrder.forEach(o => {
+                if (o.cat !== undefined) return;
+                o.cat = Object.keys(shop.menu).find(c => shop.menu[c].some(i => i.name === o.name)) || '';
+            });
 
             renderCategorizedMenu();
             renderOrder();
@@ -1715,6 +1720,14 @@
         const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
         const normalize = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').trim();
         const prettyCat = s => { const l = s.toLowerCase(); return l.charAt(0).toUpperCase() + l.slice(1); };
+        // Tên danh mục gọn (bỏ phần trong ngoặc), vd "SỮA CHUA (700ML)" -> "Sữa chua"
+        const catLabel = c => c ? prettyCat(c.replace(/\s*\([^)]*\)\s*/g, ' ').trim()) : '';
+        // Tên hiển thị trong giỏ/bill: "Sữa chua – Dâu tây". Bỏ tiền tố nếu tên món đã bắt đầu bằng danh mục.
+        function fullName(item) {
+            const label = catLabel(item.cat);
+            if (!label || normalize(item.name).startsWith(normalize(label))) return item.name;
+            return label + ' – ' + item.name;
+        }
         function splitName(full) {
             const m = full.match(/^(.*?)\s*\(([^)]*)\)\s*$/);
             return m && m[1] ? {main: m[1], sub: m[2]} : {main: full, sub: ''};
@@ -1735,11 +1748,11 @@
                 const menu = shopsData[currentShopId].menu;
                 const cat = Object.keys(menu)[row.dataset.cat];
                 const item = menu[cat][row.dataset.idx];
-                addToOrder(item.name, item.price);
+                addToOrder(item.name, item.price, cat);
                 row.classList.remove('flash');
                 void row.offsetWidth;
                 row.classList.add('flash');
-                showToast('Đã thêm: ' + item.name);
+                showToast('Đã thêm: ' + fullName({name: item.name, cat}));
             });
         }
 
@@ -1890,8 +1903,8 @@
             return false;
         }
 
-        function addToOrder(name, price) {
-            currentOrder.push({name, price, qty: 1, note: "", toppings: [], userTag: "", isPaid: false});
+        function addToOrder(name, price, cat = '') {
+            currentOrder.push({name, cat, price, qty: 1, note: "", toppings: [], userTag: "", isPaid: false});
             saveCartToStorage();
             renderOrder();
         }
@@ -1971,7 +1984,7 @@
                     return `
                     <div class="order-item ${item.isPaid ? 'paid' : ''}">
                         <div class="oi-head">
-                            <div class="oi-name">${esc(item.name)}</div>
+                            <div class="oi-name">${esc(fullName(item))}</div>
                             <div class="oi-total">${itemTotal.toLocaleString('vi-VN')}đ</div>
                         </div>
                         <div class="oi-meta">
@@ -2062,7 +2075,7 @@
             const item = currentOrder[activeItemIndex];
             if (!item) return;
             document.getElementById('topping-modal-title').innerText =
-                item.name + (item.toppings.length ? ' · đã chọn ' + item.toppings.length : '');
+                fullName(item) + (item.toppings.length ? ' · đã chọn ' + item.toppings.length : '');
         }
 
         function toggleToppingItem(ti, isChecked, el) {
@@ -2135,7 +2148,7 @@
                 itemsHTML += `
                     <div style="padding: 8px 0; border-bottom: 1px dashed #ccc; display: flex; justify-content: space-between;">
                         <div>
-                            <b>${i + 1}. ${item.name}</b> x${item.qty}
+                            <b>${i + 1}. ${esc(fullName(item))}</b> x${item.qty}
                             ${item.toppings.length ? `<div style="font-size: 11px; color: #e67e22;">+ Topping: ${item.toppings.map(t => t.name).join(', ')}</div>` : ''}
                             ${item.note ? `<div style="font-size: 11px; color: #666;">📝Ghi chú: ${item.note}</div>` : ''}
                             ${item.userTag ? `<div style="font-size: 11px; color: #0984e3;">👤Người đặt: ${item.userTag}</div>` : ''}
