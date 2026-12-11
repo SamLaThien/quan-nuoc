@@ -558,6 +558,33 @@
             word-break: break-word;
         }
 
+        .oi-name-btn {
+            flex-shrink: 0;
+            width: 26px;
+            height: 26px;
+            margin: -2px 0 0 4px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            border-radius: 50%;
+            background: #f1f5f9;
+            color: #64748b;
+            vertical-align: middle;
+            cursor: pointer;
+        }
+
+        .oi-name-btn svg {
+            width: 13px;
+            height: 13px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
         .oi-total {
             font-size: 15px;
             font-weight: 700;
@@ -1989,7 +2016,7 @@
                     return `
                     <div class="order-item ${item.isPaid ? 'paid' : ''}">
                         <div class="oi-head">
-                            <div class="oi-name">${esc(fullName(item))}</div>
+                            <div class="oi-name">${esc(fullName(item))}<button class="oi-name-btn" onclick="editItemName(${index})" aria-label="Sửa tên món">${ICON_PENCIL}</button></div>
                             <div class="oi-total">${itemTotal.toLocaleString('vi-VN')}đ</div>
                         </div>
                         <div class="oi-meta">
@@ -2045,6 +2072,19 @@
                 saveCartToStorage();
                 renderOrder();
             }
+        }
+
+        async function editItemName(index) {
+            const item = currentOrder[index];
+            const input = await askInput('Sửa tên món', fullName(item));
+            if (input === null || !currentOrder[index]) return;
+            const name = input.trim();
+            if (!name) return;
+            // Tên tự sửa là tên cuối cùng: bỏ danh mục để không bị ghép tiền tố lần nữa
+            currentOrder[index].name = name;
+            currentOrder[index].cat = '';
+            saveCartToStorage();
+            renderOrder();
         }
 
         async function editItemPrice(index) {
