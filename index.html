@@ -1,1098 +1,1980 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" class="boot">
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#6e4aa8">
     <title>Menu Quán</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
 
     <style>
+        /* ===== PHÔNG CHỮ ===== */
+        /* Paytone One: chữ biển hiệu. Signika: chữ menu. Playwrite VN: chữ viết tay học trò, chỉ dùng cho tên người đặt */
+        @font-face {
+            font-family: "Paytone One";
+            font-weight: 400 800;
+            font-display: swap;
+            src: url("https://cdn.jsdelivr.net/npm/@fontsource/paytone-one@6.0.2/files/paytone-one-vietnamese-400-normal.woff2") format("woff2");
+            unicode-range: U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+306, U+308-309, U+31B, U+323, U+1EA0-1EF9, U+20AB;
+        }
+
+        @font-face {
+            font-family: "Paytone One";
+            font-weight: 400 800;
+            font-display: swap;
+            src: url("https://cdn.jsdelivr.net/npm/@fontsource/paytone-one@6.0.2/files/paytone-one-latin-400-normal.woff2") format("woff2");
+            unicode-range: U+20-7E, U+A0-FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2212;
+        }
+
+        @font-face {
+            font-family: "Signika";
+            font-weight: 300 700;
+            font-display: swap;
+            src: url("https://cdn.jsdelivr.net/npm/@fontsource-variable/signika@6.0.2/files/signika-vietnamese-wght-normal.woff2") format("woff2");
+            unicode-range: U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+306, U+308-309, U+31B, U+323, U+1EA0-1EF9, U+20AB;
+        }
+
+        @font-face {
+            font-family: "Signika";
+            font-weight: 300 700;
+            font-display: swap;
+            src: url("https://cdn.jsdelivr.net/npm/@fontsource-variable/signika@6.0.2/files/signika-latin-wght-normal.woff2") format("woff2");
+            unicode-range: U+20-7E, U+A0-AC, U+AE-FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2212;
+        }
+
+        @font-face {
+            font-family: "Playwrite VN";
+            font-weight: 100 400;
+            font-display: swap;
+            src: url("https://cdn.jsdelivr.net/npm/@fontsource-variable/playwrite-vn@6.0.0/files/playwrite-vn-extra-wght-normal.woff2") format("woff2");
+            unicode-range: U+100-130, U+132-137, U+139-148, U+14A-151, U+154-17E, U+1A0-1A1, U+1AF-1B0, U+302, U+306, U+31B, U+1EA0-1EF9;
+        }
+
+        @font-face {
+            font-family: "Playwrite VN";
+            font-weight: 100 400;
+            font-display: swap;
+            src: url("https://cdn.jsdelivr.net/npm/@fontsource-variable/playwrite-vn@6.0.0/files/playwrite-vn-latin-wght-normal.woff2") format("woff2");
+            unicode-range: U+20-7E, U+A0-A3, U+A5, U+A7-AC, U+AE-B1, U+B4, U+B6-B8, U+BA-BB, U+BF-FF, U+300-301, U+303, U+309, U+323, U+2013-2014, U+2018-201A, U+201C-201E, U+2026;
+        }
+
+        /* ===== MÀU VÀ CHỮ DÙNG CHUNG ===== */
         :root {
-            --primary: #4CAF50;
-            --accent: #e67e22;
-            --bg: #f4f7f6;
-            --text: #2d3436;
-            --zalo: #0068ff;
+            --ink: #1f1830;
+            --mute: #6b6479;
+            --line: #e3deec;
+            --dots: #b3abc4;
+            --paper: #ffffff;
+            --pen: #4a2ba3;      /* mực tím: những gì người dùng tự viết */
+            --stamp: #c8202f;    /* mực dấu: đã thu tiền */
+
+            /* Bốn màu dưới đây đổi theo quán, xem shopThemes trong phần script */
+            --c: #6e4aa8;
+            --on: #ffffff;
+            --deep: #5b3a92;
+            --soft: #efe9f8;
+
+            --f-sign: "Paytone One", "Signika", system-ui, sans-serif;
+            --f-text: "Signika", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            --f-hand: "Playwrite VN", "Signika", system-ui, sans-serif;
+
+            /* Hàng chấm để dò giá và để viết lên */
+            --dotline: radial-gradient(circle, var(--dots) .85px, transparent 1.2px);
         }
 
-        * {
+        *,
+        *::before,
+        *::after {
             box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            -webkit-tap-highlight-color: transparent;
         }
 
-        /* Khóa cuộn toàn màn hình để cố định Header */
-        html,
+        html {
+            height: 100%;
+            color-scheme: only light; /* không cho chế độ tối của điện thoại tự đảo màu quán */
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+        }
+
         body {
             height: 100vh;
             height: 100dvh;
+            margin: 0;
             overflow: hidden;
+            background: var(--paper);
+            color: var(--ink);
+            font: 500 16px/1.3 var(--f-text);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        h1, h2, h3, p, ul, ol, fieldset, legend {
             margin: 0;
             padding: 0;
+            border: 0;
+            font: inherit;
+            list-style: none;
         }
 
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: var(--bg);
-            color: var(--text);
-            display: flex;
-            flex-direction: column;
+        button, input, textarea {
+            margin: 0;
+            padding: 0;
+            border: 0;
+            border-radius: 0;
+            background: none;
+            color: inherit;
+            font: inherit;
         }
 
-        /* Cụm Header cố định ở đỉnh */
-        .fixed-top-header {
-            flex-shrink: 0;
-            background: #ffffff;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-            z-index: 10;
-        }
-
-        /* ===== HEADER ===== */
-        .shop-selector {
-            display: flex;
-            gap: 6px;
-            padding: 10px 12px 6px;
-            overflow-x: auto;
-            white-space: nowrap;
-            scrollbar-width: none;
-        }
-
-        .shop-selector::-webkit-scrollbar {
-            display: none;
-        }
-
-        .shop-btn {
-            flex: 0 0 auto;
-            padding: 7px 14px;
-            border: none;
-            border-radius: 999px;
-            background: transparent;
-            color: #64748b;
-            font-size: 13px;
-            font-weight: 600;
+        button, label {
             cursor: pointer;
-            transition: background .2s, color .2s;
         }
 
-        .shop-btn.active {
-            background: var(--primary);
+        /* Chạm nhanh nhiều lần không bị phóng to hay bôi chọn chữ */
+        button, a, label, .dish-row {
+            touch-action: manipulation;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        /* Safari truyền user-select xuống ô nhập bên trong, phải mở lại thì mới gõ được */
+        input, textarea {
+            -webkit-appearance: none;
+            appearance: none;
+            -webkit-user-select: text;
+            user-select: text;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        /* Chưa dựng xong thì chưa hiện, để không nháy màu của quán khác */
+        .boot .app {
+            visibility: hidden;
+        }
+
+        .boot * {
+            transition: none !important;
+        }
+
+        :focus-visible {
+            outline: 3px solid var(--pen);
+            outline-offset: 2px;
+        }
+
+        ::selection {
+            background: var(--pen);
             color: #fff;
         }
 
-        .menu-header-bar {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-            padding: 4px 12px 8px;
-        }
-
-        .search-box {
-            flex: 1;
-            position: relative;
-        }
-
-        .search-box .icon {
+        .sr {
             position: absolute;
-            left: 11px;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 16px;
-            height: 16px;
-            stroke: #94a3b8;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+
+        .ic {
+            flex: none;
+            width: 20px;
+            height: 20px;
             fill: none;
-            stroke-width: 2;
+            stroke: currentColor;
+            stroke-width: 2.4;
             stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* ===== KHUNG TRANG ===== */
+        .app {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: minmax(0, 1fr);
+            height: 100%;
+            overflow: hidden;
+            overflow: clip;
+        }
+
+        .side {
+            display: none;
+        }
+
+        .menu {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            min-height: 0;
+        }
+
+        /* ===== ĐẦU TRANG: BIỂN HIỆU, TÌM MÓN, NHÓM MÓN ===== */
+        .top {
+            flex: none;
+            padding-top: calc(6px + env(safe-area-inset-top));
+            background: var(--c);
+            color: var(--on);
+            transition: background-color .25s;
+        }
+
+        .top-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 12px 6px 16px;
+        }
+
+        .sign {
+            flex: 0 1 auto;
+            min-width: 0;
+            max-width: 62%;
+        }
+
+        .sign button {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            max-width: 100%;
+            min-height: 48px;
+            font: 800 27px/1.25 var(--f-sign);
+            white-space: nowrap;
+        }
+
+        .sign button > span:first-child {
+            overflow: hidden;
+            padding: .12em 0 .16em; /* chừa chỗ cho dấu sắc, dấu nặng */
+            text-overflow: ellipsis;
+        }
+
+        .sign .ic {
+            margin-top: 4px;
+        }
+
+        .sign :focus-visible {
+            outline-color: var(--on);
+            outline-offset: -3px;
+        }
+
+        .search {
+            position: relative;
+            flex: 1;
+            min-width: 0;
+            height: 40px;
+            border-radius: 20px;
+            background: var(--paper);
+            color: var(--ink);
+        }
+
+        .search > .ic {
+            position: absolute;
+            left: 12px;
+            top: 10px;
+            color: var(--deep);
             pointer-events: none;
         }
 
-        .search-box input {
+        .search input {
             width: 100%;
-            height: 40px;
-            border: 1px solid #e2e8f0;
-            background: #f1f5f9;
-            border-radius: 10px;
-            padding: 0 34px 0 33px;
-            font-size: 16px;
-            color: var(--text);
+            height: 100%;
+            padding: 0 40px 1px 39px;
             outline: none;
+            text-overflow: ellipsis;
         }
 
-        .search-box input:focus {
-            background: #fff;
-            border-color: var(--primary);
+        .search input::placeholder {
+            color: var(--mute);
+            opacity: 1;
+        }
+
+        .search:focus-within {
+            outline: 2px solid var(--on);
+            outline-offset: 2px;
         }
 
         .search-clear {
             position: absolute;
-            right: 3px;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 32px;
-            height: 32px;
-            border: none;
-            background: none;
-            color: #94a3b8;
-            font-size: 22px;
-            cursor: pointer;
+            right: 0;
+            top: 0;
+            display: none;
+            place-items: center;
+            width: 40px;
+            height: 40px;
+            color: var(--mute);
+        }
+
+        .search.has-text .search-clear {
+            display: grid;
+        }
+
+        .btn-top {
             display: none;
         }
 
-        .search-box.has-text .search-clear {
-            display: block;
-        }
-
-        .btn-add-custom {
-            flex-shrink: 0;
-            height: 40px;
-            padding: 0 12px;
-            background: #fff;
-            color: #6c5ce7;
-            border: 1px solid #c9c3f5;
-            border-radius: 10px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .category-selector {
-            position: relative;
+        .tabs {
             display: flex;
-            gap: 6px;
-            padding: 2px 12px 10px;
+            padding: 0 10px;
             overflow-x: auto;
-            white-space: nowrap;
             scrollbar-width: none;
         }
 
-        .category-selector::-webkit-scrollbar {
+        .tabs::-webkit-scrollbar {
             display: none;
         }
 
-        .category-btn {
-            flex: 0 0 auto;
-            padding: 6px 12px;
-            border: 1px solid #e2e8f0;
-            border-radius: 999px;
-            background: #fff;
-            color: #475569;
-            font-size: 12.5px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background .2s, color .2s;
+        .tab {
+            position: relative;
+            flex: none;
+            height: 42px;
+            padding: 0 13px;
+            border-radius: 10px 10px 0 0;
+            font-size: 15.5px;
+            white-space: nowrap;
         }
 
-        .category-btn.active {
-            background: #1e293b;
-            color: #fff;
-            border-color: #1e293b;
+        .tab:focus-visible {
+            outline-color: var(--on);
+            outline-offset: -4px;
+        }
+
+        .tab[aria-current] {
+            background: var(--paper);
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        /* Hai góc bo ngược để tab liền vào trang giấy bên dưới */
+        .tab[aria-current]::before,
+        .tab[aria-current]::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            width: 10px;
+            height: 10px;
+        }
+
+        .tab[aria-current]::before {
+            right: 100%;
+            background: radial-gradient(circle at 0 0, transparent 9.6px, var(--paper) 10.2px);
+        }
+
+        .tab[aria-current]::after {
+            left: 100%;
+            background: radial-gradient(circle at 100% 0, transparent 9.6px, var(--paper) 10.2px);
         }
 
         /* ===== DANH SÁCH MÓN ===== */
-        .menu-section {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
+        .list {
             position: relative;
-        }
-
-        .menu-scroll-container {
             flex: 1;
+            min-height: 0;
+            padding: 0 12px 28px 16px;
             overflow-y: auto;
-            padding: 0 12px 100px;
-            -webkit-overflow-scrolling: touch;
             overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
         }
 
-        .category-group {
+        .cat {
+            padding-top: 20px;
+        }
+
+        .cat h2 {
             margin-bottom: 4px;
+            font: 800 21px/1.3 var(--f-sign);
         }
 
-        .category-group-title {
-            position: sticky;
-            top: 0;
+        .cat h2 small {
+            color: var(--mute);
+            font: 500 15px/1.3 var(--f-text);
+        }
+
+        .dishes {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
+            column-gap: 40px;
+        }
+
+        .dish {
+            container-type: inline-size;
+        }
+
+        .dish-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: center;
+            column-gap: 10px;
+            padding: 7px 0;
+            cursor: pointer;
+        }
+
+        .dish-line {
+            display: flex;
+            align-items: flex-end;
+            gap: 7px;
+        }
+
+        /* Chừa sẵn chỗ cho nút trừ, để tên món không nhảy dòng khi thêm vào đơn */
+        .dish-name {
+            max-width: 52vw;
+            max-width: calc(100cqw - 160px);
+            text-wrap: pretty;
+        }
+
+        .dish-dots {
+            flex: 1;
+            min-width: 8px;
+            height: 3px;
+            margin-bottom: 5px;
+            background: var(--dotline) right bottom / 5px 3px repeat-x;
+        }
+
+        .dish-price {
+            font-weight: 700;
+        }
+
+        .dish-sub {
+            max-width: calc(100% - 44px);
+            margin-top: -4px;
+            color: var(--mute);
+            font-size: 14.5px;
+            font-weight: 400;
+        }
+
+        /* Món có nhiều cỡ: tên một lần, mỗi cỡ một dòng giá */
+        .dish.sized {
+            display: flex;
+            gap: 8px;
+            padding: 8px 0 5px;
+        }
+
+        .dish.sized > .dish-name {
+            flex: 1;
+            max-width: none;
+            padding-top: 7px;
+            text-wrap: balance;
+        }
+
+        .dish.sized > ul {
+            flex: none;
+            width: 202px;
+        }
+
+        .dish.sized .dish-row {
+            padding: 0 0 5px;
+        }
+
+        .dish-size {
+            color: var(--mute);
+        }
+
+        .ctl {
+            display: flex;
+            flex: none;
+            align-items: center;
+        }
+
+        .ctl output {
+            display: none;
+            width: 26px;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .round {
+            position: relative;
+            display: grid;
+            flex: none;
+            place-items: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+        }
+
+        /* Vùng chạm rộng hơn hình tròn nhìn thấy */
+        .round::after {
+            content: "";
+            position: absolute;
+            inset: -6px;
+        }
+
+        .round .ic {
+            width: 18px;
+            height: 18px;
+        }
+
+        .round.minus {
+            box-shadow: inset 0 0 0 1.5px var(--dots);
+        }
+
+        .round.plus {
+            background: var(--soft);
+            color: var(--deep);
+        }
+
+        .round:active {
+            transform: scale(.9);
+        }
+
+        .round:disabled {
+            opacity: .4;
+            cursor: default;
+            transform: none;
+        }
+
+        .ctl .minus {
+            display: none;
+        }
+
+        .in-order .ctl .minus {
+            display: grid;
+        }
+
+        .in-order .ctl output {
+            display: block;
+        }
+
+        .in-order .plus,
+        .dish-row:active .plus {
+            background: var(--c);
+            color: var(--on);
+        }
+
+        .nothing {
+            padding: 56px 8px 0;
+            text-align: center;
+            color: var(--mute);
+            text-wrap: balance;
+        }
+
+        .nothing b {
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        .nothing button {
+            margin-top: 18px;
+        }
+
+        /* ===== NÚT DÙNG CHUNG ===== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            min-height: 48px;
+            padding: 0 18px;
+            border-radius: 24px;
+            box-shadow: inset 0 0 0 1.5px var(--dots);
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+            color: var(--ink);
+        }
+
+        .btn.fill {
+            background: var(--c);
+            color: var(--on);
+            box-shadow: none;
+            transition: background-color .25s;
+        }
+
+        .btn.danger {
+            background: var(--stamp);
+            color: #fff;
+            box-shadow: none;
+        }
+
+        .btn:active,
+        .chip:active,
+        .tile:active,
+        .btn-top:active {
+            opacity: .85;
+        }
+
+        .btn:disabled {
+            opacity: .5;
+            cursor: default;
+        }
+
+        /* ===== THANH DƯỚI (ĐIỆN THOẠI) ===== */
+        .dock {
+            position: relative;
+            z-index: 3;
+            flex: none;
+        }
+
+        .bar {
+            position: relative;
             z-index: 2;
             display: flex;
-            align-items: baseline;
-            justify-content: space-between;
-            padding: 12px 4px 8px;
-            background: var(--bg);
-            font-size: 13px;
-            font-weight: 700;
-            color: #475569;
+            gap: 8px;
+            padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+            border-top: 1px solid var(--line);
+            background: var(--paper);
         }
 
-        .category-group-title small {
-            font-size: 12px;
-            font-weight: 500;
-            color: #94a3b8;
+        .bar .btn {
+            min-height: 52px;
+            border-radius: 26px;
         }
 
-        .items-list {
-            background: #fff;
-            border: 1px solid #eef1f4;
-            border-radius: 14px;
-            box-shadow: 0 1px 3px rgba(15, 23, 42, .05);
-            overflow: hidden;
-        }
-
-        .menu-row {
+        .bar-custom {
             display: flex;
+            flex: none;
+            flex-direction: column;
             align-items: center;
-            gap: 10px;
-            padding: 11px 12px;
-            min-height: 56px;
-            border-bottom: 1px solid #f1f5f9;
-            cursor: pointer;
-            transition: background .15s;
+            justify-content: center;
+            gap: 2px;
+            min-width: 68px;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.2;
+            white-space: nowrap;
         }
 
-        .menu-row:last-child {
-            border-bottom: none;
+        .bar-custom:active {
+            color: var(--deep);
         }
 
-        .menu-row:active {
-            background: #f1f5f9;
+        .bar-order {
+            flex: 1;
+            justify-content: flex-start;
+            min-width: 0;
+            padding: 0 20px 0 18px;
         }
 
-        .menu-row.in-cart {
-            background: #f3fbf4;
+        .bar-count {
+            min-width: 26px;
+            padding: 2px 7px;
+            border-radius: 5px;
+            background: var(--paper);
+            color: var(--ink);
+            text-align: center;
+            font-weight: 700;
         }
 
-        .menu-row.flash {
-            animation: rowFlash .45s ease-out;
+        .bar-total {
+            margin-left: auto;
+            font: 800 19px/1 var(--f-sign);
         }
 
-        @keyframes rowFlash {
-            from {
-                background: #cfeed3;
+        @media (max-width: 350px) {
+            .bar-order {
+                gap: 5px;
+                padding: 0 14px;
+            }
+
+            .bar-total {
+                font-size: 16px;
             }
         }
 
-        .row-info {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .row-name {
-            font-size: 14.5px;
-            font-weight: 600;
-            color: #1e293b;
-            line-height: 1.35;
-        }
-
-        .row-sub {
-            margin-top: 2px;
-            font-size: 12px;
-            color: #94a3b8;
-            line-height: 1.35;
-        }
-
-        .row-price {
-            flex-shrink: 0;
-            font-size: 14px;
-            font-weight: 700;
-            color: #334155;
-            white-space: nowrap;
-        }
-
-        .row-ctrl {
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            border-radius: 999px;
-        }
-
-        .menu-row.in-cart .row-ctrl {
-            padding: 2px;
-            background: #dff3e2;
-        }
-
-        .row-minus,
-        .row-qty {
-            display: none;
-        }
-
-        .menu-row.in-cart .row-minus {
-            display: flex;
-        }
-
-        .menu-row.in-cart .row-qty {
-            display: block;
-            min-width: 28px;
-            text-align: center;
-            font-size: 14px;
-            font-weight: 700;
-            color: #1e293b;
-        }
-
-        .row-minus,
-        .row-add {
-            width: 30px;
-            height: 30px;
-            padding: 0;
-            border: none;
-            border-radius: 50%;
-            align-items: center;
+        .bar-order.is-empty {
             justify-content: center;
-            font-size: 20px;
-            line-height: 1;
-            cursor: pointer;
+            background: var(--soft);
+            color: var(--deep);
         }
 
-        .row-add {
-            display: flex;
-            background: #eaf6eb;
-            color: var(--primary);
+        /* ===== CHIẾC NHÃN DÁN LY ===== */
+        .nhan {
+            position: relative;
+            border-radius: 6px;
+            background: var(--paper);
+            color: var(--ink);
         }
 
-        .row-minus {
-            background: #fff;
-            color: #475569;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.15);
-        }
-
-        .menu-row.in-cart .row-add {
-            background: var(--primary);
-            color: #fff;
-        }
-
-        .empty-state {
-            display: none;
-            text-align: center;
-            padding: 48px 0;
-            color: #94a3b8;
-            font-size: 14px;
-        }
-
-        .toast {
-            position: fixed;
-            left: 50%;
-            bottom: 96px;
-            transform: translate(-50%, 10px);
-            max-width: 75vw;
-            padding: 9px 16px;
-            border-radius: 999px;
-            background: #1e293b;
-            color: #fff;
-            font-size: 13px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity .2s, transform .2s;
-            z-index: 300;
-        }
-
-        .toast.show {
-            opacity: 1;
-            transform: translate(-50%, 0);
-        }
-
-        /* Nút giỏ hàng nổi */
-        .cart-fab {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            width: 60px;
-            height: 60px;
-            background: var(--primary);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
-            z-index: 99;
-            border: none;
-            cursor: pointer;
-        }
-
-        .cart-fab svg {
-            width: 28px;
-            height: 28px;
-            fill: white;
-        }
-
-        .cart-badge {
+        /* Khung lõm bốn góc như nhãn vở */
+        .nhan::before {
+            content: "";
             position: absolute;
-            top: -2px;
-            right: -2px;
-            background: #ff7675;
-            color: white;
-            font-size: 11px;
-            font-weight: bold;
-            border-radius: 50%;
-            width: 22px;
-            height: 22px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 2px solid #fff;
+            inset: 5px;
+            pointer-events: none;
+            --arc: transparent 5.6px, var(--c) 6.1px 7.1px, transparent 7.6px;
+            --stroke: linear-gradient(var(--c) 0 0);
+            background:
+                radial-gradient(circle at 0 0, var(--arc)) 0 0 / 8px 8px no-repeat,
+                radial-gradient(circle at 100% 0, var(--arc)) 100% 0 / 8px 8px no-repeat,
+                radial-gradient(circle at 0 100%, var(--arc)) 0 100% / 8px 8px no-repeat,
+                radial-gradient(circle at 100% 100%, var(--arc)) 100% 100% / 8px 8px no-repeat,
+                var(--stroke) 50% 0 / calc(100% - 13px) 1.2px no-repeat,
+                var(--stroke) 50% 100% / calc(100% - 13px) 1.2px no-repeat,
+                var(--stroke) 0 50% / 1.2px calc(100% - 13px) no-repeat,
+                var(--stroke) 100% 50% / 1.2px calc(100% - 13px) no-repeat;
         }
 
-        /* ===== MODAL (GIỎ HÀNG & TOPPING) ===== */
-        .modal-overlay {
+        /* Nhãn vừa in: trồi lên từ sau thanh dưới mỗi khi thêm món */
+        .fresh {
+            position: absolute;
+            left: 12px;
+            right: 12px;
+            bottom: calc(100% + 8px);
+            z-index: 1;
+            display: block;
+            padding: 12px 18px 13px;
+            text-align: left;
+            box-shadow: 0 2px 12px rgba(31, 24, 48, .24);
+        }
+
+        .fresh b {
+            display: block;
+            overflow: hidden;
+            font-size: 17px;
+            font-weight: 700;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        .fresh span {
+            color: var(--deep);
+            font-size: 15px;
+        }
+
+        .fresh.print {
+            animation: print .42s steps(9, end);
+        }
+
+        @keyframes print {
+            from {
+                transform: translateY(calc(100% + 10px));
+            }
+        }
+
+        /* ===== ĐƠN HÀNG: CÁC NHÃN DÁN TRÊN NỀN MÀU CỦA QUÁN ===== */
+        .order {
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.45);
-            display: none;
-            justify-content: center;
-            align-items: flex-end;
-            z-index: 100;
-        }
-
-        .modal-overlay.open {
-            display: flex;
-        }
-
-        .modal-content {
-            background: #fff;
-            width: 100%;
-            max-width: 500px;
-            height: 92dvh;
-            border-radius: 20px 20px 0 0;
+            z-index: 20;
             display: flex;
             flex-direction: column;
-            overflow: hidden;
-            animation: slideUp 0.2s ease-out;
+            background: var(--c);
+            color: var(--on);
+            transform: translateY(100%);
+            visibility: hidden;
+            transition: transform .28s cubic-bezier(.2, .8, .2, 1), visibility 0s .28s, background-color .25s;
         }
 
-        @keyframes slideUp {
+        .order.open {
+            transform: none;
+            visibility: visible;
+            transition: transform .28s cubic-bezier(.2, .8, .2, 1), background-color .25s;
+        }
+
+        .order-head {
+            display: flex;
+            flex: none;
+            align-items: center;
+            gap: 4px;
+            min-height: calc(60px + env(safe-area-inset-top));
+            padding: calc(6px + env(safe-area-inset-top)) 8px 6px 16px;
+        }
+
+        .order-head h2 {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            font: 800 24px/1.6 var(--f-sign);
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        .order-head button {
+            display: grid;
+            place-items: center;
+            min-width: 48px;
+            min-height: 48px;
+            padding: 0 10px;
+            font-weight: 600;
+        }
+
+        .order-head :focus-visible {
+            outline-color: var(--on);
+            outline-offset: -5px;
+        }
+
+        .order-scroll {
+            flex: 1;
+            min-height: 0;
+            padding: 2px 12px 16px;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .tem {
+            display: grid;
+            grid-template-columns: 18px minmax(0, 1fr) auto;
+            grid-template-areas:
+                "no main sum"
+                "no main step"
+                "no who thu";
+            column-gap: 8px;
+            padding: 14px 16px 13px 15px;
+        }
+
+        .tem + .tem {
+            margin-top: 9px;
+        }
+
+        .tem.print {
+            animation: feed .42s steps(9, end);
+        }
+
+        @keyframes feed {
             from {
-                transform: translateY(100%);
+                clip-path: inset(0 0 100% 0);
             }
 
             to {
-                transform: translateY(0);
+                clip-path: inset(0 0 0 0);
             }
         }
 
-        #topping-modal .modal-content {
-            height: auto;
-            max-height: 80dvh;
+        .tem-no {
+            grid-area: no;
+            color: var(--deep);
+            font: 800 17px/1.3 var(--f-sign);
         }
 
-        .modal-header {
-            padding: 14px 16px;
-            border-bottom: 1px solid #eef1f4;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-shrink: 0;
+        .tem-main {
+            grid-area: main;
+            display: block;
+            align-self: start;
+            text-align: left;
+            overflow-wrap: anywhere;
         }
 
-        .modal-header h3 {
+        .tem-main > span {
+            display: block;
+        }
+
+        .tem-name {
             font-size: 17px;
-            color: #1e293b;
+            font-weight: 400;
         }
 
-        .modal-sub {
+        .tem-name b {
+            font-weight: 700;
+        }
+
+        .tem-top {
             margin-top: 2px;
-            font-size: 12.5px;
-            color: #94a3b8;
-            max-width: 70vw;
-            white-space: nowrap;
+            font-size: 15px;
+        }
+
+        .tem-note {
+            margin-top: 2px;
+            color: var(--pen);
+            font-size: 15px;
+        }
+
+        .tem-hint {
+            margin-top: 3px;
+            color: var(--mute);
+            font-size: 15px;
+        }
+
+        .tem-sum {
+            grid-area: sum;
+            justify-self: end;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+        }
+
+        .step output {
+            width: 28px;
+            text-align: center;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .step .round {
+            box-shadow: inset 0 0 0 1.5px var(--dots);
+        }
+
+        .tem .step {
+            grid-area: step;
+            justify-self: end;
+            align-self: start;
+            margin-top: 4px;
+        }
+
+        .tem-who {
+            grid-area: who;
+            display: flex;
+            align-items: flex-end;
+            min-width: 0;
+            height: 40px;
+            margin-right: 10px;
+            padding-bottom: 5px;
+            background: var(--dotline) left bottom 3px / 5px 3px repeat-x;
+            text-align: left;
+            color: var(--mute);
+            font-size: 15px;
+        }
+
+        .hand {
+            color: var(--pen);
+            font-family: var(--f-hand);
+            font-weight: 400;
+        }
+
+        .tem-who .hand {
             overflow: hidden;
+            padding: 0 2px;
+            font-size: 18px;
+            line-height: 34px;
+            margin-bottom: -7px;
+            white-space: nowrap;
             text-overflow: ellipsis;
         }
 
-        .btn-close-modal {
-            background: none;
-            border: none;
-            font-size: 28px;
-            line-height: 1;
-            color: #94a3b8;
-            cursor: pointer;
-            padding: 0 6px;
-        }
-
-        /* --- Danh sách món trong giỏ --- */
-        #bill-container {
-            flex: 1;
-            overflow-y: auto;
-            background: var(--bg);
-            padding: 10px 12px;
-        }
-
-        .order-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .cart-empty {
-            text-align: center;
-            padding: 56px 0;
-            color: #94a3b8;
-            font-size: 14px;
-        }
-
-        .order-item {
-            background: #fff;
-            border: 1px solid #eef1f4;
-            border-radius: 14px;
-            padding: 12px;
-            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
-        }
-
-        .order-item.paid {
-            background: #f3fbf4;
-            border-color: #cfe9d3;
-        }
-
-        .oi-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 10px;
-        }
-
-        .oi-name {
-            font-size: 14.5px;
-            font-weight: 700;
-            color: #1e293b;
-            line-height: 1.35;
-            word-break: break-word;
-        }
-
-        .oi-name-btn {
-            flex-shrink: 0;
-            width: 26px;
-            height: 26px;
-            margin: -2px 0 0 4px;
-            padding: 0;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            border: none;
-            border-radius: 50%;
-            background: #f1f5f9;
-            color: #64748b;
-            vertical-align: middle;
-            cursor: pointer;
-        }
-
-        .oi-name-btn svg {
-            width: 13px;
-            height: 13px;
-            fill: none;
-            stroke: currentColor;
-            stroke-width: 2;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-        }
-
-        .oi-total {
+        /* Ô đóng dấu: chạm để đóng "Đã thu" */
+        .thu {
+            grid-area: thu;
+            align-self: end;
+            justify-self: end;
+            min-width: 88px;
+            height: 34px;
+            padding: 0 10px;
+            border-radius: 5px;
+            border: 1.5px dashed var(--dots);
+            color: var(--mute);
             font-size: 15px;
-            font-weight: 700;
-            color: #1e293b;
-            white-space: nowrap;
-        }
-
-        .order-item.paid .oi-total {
-            color: #27ae60;
-        }
-
-        .oi-meta {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 6px;
-            margin-top: 6px;
-        }
-
-        .oi-price {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            padding: 0;
-            border: none;
-            border-bottom: 1px dotted #94a3b8;
-            background: none;
-            font-size: 12.5px;
-            color: #64748b;
-            cursor: pointer;
-        }
-
-        .oi-price svg {
-            width: 11px;
-            height: 11px;
-            fill: none;
-            stroke: currentColor;
-            stroke-width: 2;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-        }
-
-        .oi-topping {
-            padding: 2px 8px;
-            border-radius: 999px;
-            background: #fff4e5;
-            color: #b45309;
-            font-size: 11.5px;
             font-weight: 600;
         }
 
-        .oi-note {
-            width: 100%;
-            height: 38px;
-            margin-top: 8px;
-            padding: 0 10px;
-            border: 1px solid #eef1f4;
-            border-radius: 8px;
-            background: #f8fafc;
-            font-size: 16px;
-            color: #475569;
-            outline: none;
+        .thu[aria-pressed="true"] {
+            position: relative;
+            border: 2.5px solid var(--stamp);
+            color: var(--stamp);
+            font-weight: 700;
+            letter-spacing: .05em;
+            text-transform: uppercase;
+            transform: rotate(-7deg);
         }
 
-        .oi-note:focus {
-            background: #fff;
-            border-color: var(--primary);
+        /* Vài chỗ mực không ăn, để con dấu trông như đóng tay */
+        .thu[aria-pressed="true"]::after {
+            content: "";
+            position: absolute;
+            inset: -3px;
+            background:
+                radial-gradient(circle at 13% 22%, #fff 0 1.3px, transparent 1.9px),
+                radial-gradient(circle at 31% 81%, #fff 0 1px, transparent 1.6px),
+                radial-gradient(circle at 44% 6%, #fff 0 2px, transparent 2.6px),
+                radial-gradient(circle at 57% 62%, #fff 0 1px, transparent 1.5px),
+                radial-gradient(circle at 71% 34%, #fff 0 1.2px, transparent 1.7px),
+                radial-gradient(circle at 86% 95%, #fff 0 2.2px, transparent 2.8px),
+                radial-gradient(circle at 98% 40%, #fff 0 1.6px, transparent 2.2px);
         }
 
-        .oi-actions {
+        .thu.just {
+            animation: stamp .26s cubic-bezier(.3, 1.3, .6, 1);
+        }
+
+        @keyframes stamp {
+            from {
+                transform: rotate(-16deg) scale(1.9);
+                opacity: 0;
+            }
+
+            60% {
+                opacity: 1;
+            }
+        }
+
+        .order-empty {
+            padding: 34px 28px;
+            border: 2px dashed var(--on);
+            border-radius: 6px;
+            text-align: center;
+            text-wrap: balance;
+        }
+
+        .order-custom {
             display: flex;
-            flex-wrap: wrap;
             align-items: center;
-            gap: 6px;
+            justify-content: center;
+            gap: 7px;
+            width: 100%;
+            min-height: 48px;
+            margin-top: 9px;
+            border: 1.5px dashed var(--on);
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .order-custom:focus-visible {
+            outline-color: var(--on);
+        }
+
+        .order-foot {
+            flex: none;
+            padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+            background: var(--paper);
+            color: var(--ink);
+        }
+
+        .sum-row {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .sum-row output {
+            display: block;
+            font: 800 28px/1.2 var(--f-sign);
+        }
+
+        .sum-note {
+            min-height: 21px;
+            color: var(--mute);
+            font-size: 15px;
+        }
+
+        .check {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-height: 44px;
+            font-size: 15px;
+        }
+
+        /* Ô vuông trên phiếu, đánh dấu bằng mực tím */
+        .tick {
+            position: relative;
+            flex: none;
+            width: 20px;
+            height: 20px;
+            border: 1.5px solid var(--mute);
+            border-radius: 3px;
+            appearance: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+        }
+
+        .tick:checked::after {
+            content: "";
+            position: absolute;
+            left: 5px;
+            top: -6px;
+            width: 9px;
+            height: 18px;
+            border: solid var(--pen);
+            border-width: 0 3px 3px 0;
+            border-radius: 2px;
+            transform: rotate(40deg);
+        }
+
+        .foot-row {
+            display: flex;
+            gap: 8px;
             margin-top: 10px;
         }
 
-        .chip {
-            max-width: 130px;
-            padding: 6px 10px;
-            border: 1px solid #e2e8f0;
-            border-radius: 999px;
-            background: #fff;
-            color: #475569;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .chip.on-topping {
-            background: #fff4e5;
-            border-color: #fcd9a8;
-            color: #b45309;
-        }
-
-        .chip.on-person {
-            background: #eaf3ff;
-            border-color: #bcd9fb;
-            color: #1d6fd1;
-        }
-
-        .chip.paid {
-            background: #27ae60;
-            border-color: #27ae60;
-            color: #fff;
-        }
-
-        .qty-controls {
-            display: flex;
-            align-items: center;
-            margin-left: auto;
-            padding: 2px;
-            border-radius: 999px;
-            background: #f1f5f9;
-        }
-
-        .btn-qty {
-            width: 30px;
-            height: 30px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: none;
-            border-radius: 50%;
-            background: #fff;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
-            color: #334155;
-            font-size: 17px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .btn-qty.danger {
-            color: #e11d48;
-        }
-
-        .qty-num {
-            min-width: 30px;
-            text-align: center;
-            font-size: 14px;
-            font-weight: 700;
-            color: #1e293b;
-        }
-
-        /* --- Vùng tổng tiền --- */
-        .total-area {
-            padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-            border-top: 1px solid #eef1f4;
-            background: #fff;
-            flex-shrink: 0;
-        }
-
-        .summary-row {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 4px;
-            font-size: 14px;
-            font-weight: 600;
-            color: #64748b;
-        }
-
-        .summary-row.remain-row {
-            margin: 6px 0 10px;
-            padding-top: 8px;
-            border-top: 1px dashed #e2e8f0;
-            font-size: 20px;
-            font-weight: 800;
-            color: #1e293b;
-        }
-
-        .bill-options {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 10px;
-        }
-
-        .opt-toggle {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 13px;
-            font-weight: 600;
-            color: #475569;
-            cursor: pointer;
-        }
-
-        .opt-toggle input {
-            width: 18px;
-            height: 18px;
-            accent-color: var(--primary);
+        .foot-row .fill {
+            flex: 1;
         }
 
         .btn-zalo {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            padding: 8px 12px;
-            border: none;
-            border-radius: 8px;
-            background: var(--zalo);
-            color: #fff;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
+            color: #0052cc;
         }
 
-        .btn-group {
+        /* ===== HỘP THOẠI ===== */
+        dialog {
+            width: 100%;
+            max-width: none;
+            max-height: none;
+            padding: 0;
+            border: 0;
+            color: var(--ink);
+        }
+
+        dialog::backdrop {
+            background: rgba(31, 24, 48, .55);
+        }
+
+        .x {
             display: grid;
-            grid-template-columns: 1fr 2fr;
-            gap: 10px;
+            flex: none;
+            place-items: center;
+            width: 48px;
+            height: 48px;
         }
 
-        .btn-clear {
-            padding: 13px;
-            border: 1px solid #fecdd3;
-            border-radius: 12px;
-            background: #fff;
-            color: #e11d48;
-            font-size: 14px;
-            font-weight: 700;
-            cursor: pointer;
+        /* --- Chọn quán --- */
+        .shops {
+            height: 100vh;
+            height: 100dvh;
+            margin: 0;
+            background: var(--paper);
         }
 
-        .btn-download,
-        .btn-primary {
-            padding: 13px;
-            border: none;
-            border-radius: 12px;
-            background: var(--primary);
-            color: #fff;
-            font-size: 15px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .btn-primary {
-            width: 100%;
-        }
-
-        /* --- Modal topping --- */
-        #topping-options-list {
-            flex: 1;
-            overflow-y: auto;
-            padding: 4px 16px;
-        }
-
-        .topping-row {
+        .shops[open] {
             display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 13px 4px;
-            border-bottom: 1px solid #f1f5f9;
-            font-size: 15px;
-            cursor: pointer;
+            flex-direction: column;
+            animation: drop .24s cubic-bezier(.2, .8, .2, 1);
         }
 
-        .topping-row input {
-            flex-shrink: 0;
-            width: 20px;
-            height: 20px;
-            accent-color: var(--primary);
-        }
-
-        .topping-row .t-name {
-            flex: 1;
-            color: #1e293b;
-        }
-
-        .topping-row .t-price {
-            font-size: 13px;
-            font-weight: 600;
-            color: #64748b;
-        }
-
-        .topping-row.on .t-name {
-            font-weight: 700;
-        }
-
-        .topping-footer {
-            padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-            border-top: 1px solid #eef1f4;
-            flex-shrink: 0;
-        }
-
-        /* --- Hộp thoại tự vẽ (thay confirm/prompt) --- */
-        #dialog {
-            z-index: 200;
-            align-items: center;
-            padding: 20px;
-        }
-
-        .dialog-box {
-            width: 100%;
-            max-width: 340px;
-            padding: 20px;
-            border-radius: 16px;
-            background: #fff;
-            box-shadow: 0 10px 40px rgba(15, 23, 42, 0.25);
-            animation: popIn 0.15s ease-out;
-        }
-
-        @keyframes popIn {
+        @keyframes drop {
             from {
-                transform: scale(0.95);
-                opacity: 0;
+                transform: translateY(-100%);
             }
         }
 
-        .dialog-box h4 {
-            font-size: 17px;
-            color: #1e293b;
+        .shops-head {
+            display: flex;
+            flex: none;
+            align-items: center;
+            justify-content: space-between;
+            padding: calc(6px + env(safe-area-inset-top)) 8px 6px 16px;
         }
 
-        .dialog-box p {
-            margin-top: 6px;
-            font-size: 14px;
-            color: #64748b;
-            line-height: 1.45;
+        .shops-head h2 {
+            font: 800 24px/1.35 var(--f-sign);
         }
 
-        .dialog-box input {
+        .wall {
+            display: grid;
+            flex: 1;
+            grid-template-columns: 1fr 1fr;
+            grid-auto-rows: minmax(max-content, 1fr);
+            gap: 6px;
+            min-height: 0;
+            padding: 0 12px calc(12px + env(safe-area-inset-bottom));
+            overflow-y: auto;
+        }
+
+        .tile {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 4px;
+            min-width: 0;
+            min-height: 88px;
+            padding: 11px 12px 12px 14px;
+            border-radius: 6px;
+            background: var(--c);
+            color: var(--on);
+            text-align: left;
+        }
+
+        .tile-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
             width: 100%;
-            height: 44px;
-            margin-top: 12px;
-            padding: 0 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            font-size: 16px;
+            font-size: 15px;
+        }
+
+        .tile-name:only-child {
+            margin-top: auto;
+        }
+
+        .tile-name {
+            font: 800 26px/1.25 var(--f-sign);
+        }
+
+        .tile-sells {
+            display: block;
+            font-family: var(--f-text);
+            font-weight: 500;
+            margin-top: 3px;
+            font-size: 14.5px;
+            line-height: 1.25;
+        }
+
+        .tile-sells span {
+            display: inline-block;
+        }
+
+        .tile-tag {
+            margin-left: auto;
+            padding: 4px 10px;
+            border-radius: 4px;
+            background: var(--paper);
+            color: var(--ink);
+            font-weight: 700;
+            font-size: 15px;
+            transform: rotate(4deg);
+        }
+
+        /* --- Phiếu sửa món --- */
+        .sheet {
+            margin: auto 0 0;
+            max-height: 94vh;
+            max-height: 94dvh;
+            border-radius: 14px 14px 0 0;
+            background: var(--c);
+            overflow: hidden;
+        }
+
+        .sheet[open] {
+            display: flex;
+            animation: rise .24s cubic-bezier(.2, .8, .2, 1);
+        }
+
+        @keyframes rise {
+            from {
+                transform: translateY(100%);
+            }
+        }
+
+        .sheet-in {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            min-width: 0;
+            max-height: inherit;
+        }
+
+        .sheet-head {
+            display: flex;
+            flex: none;
+            align-items: center;
+            justify-content: space-between;
+            padding: 4px 6px 2px 18px;
+            color: var(--on);
+        }
+
+        .sheet-head h2 {
+            font: 800 21px/1.35 var(--f-sign);
+        }
+
+        .sheet-head :focus-visible {
+            outline-color: var(--on);
+            outline-offset: -5px;
+        }
+
+        .sheet-body {
+            flex: 1;
+            min-height: 0;
+            padding: 0 12px 12px;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+
+        .fields {
+            padding: 16px 20px 18px;
+        }
+
+        .field {
+            display: grid;
+            grid-template-columns: 76px minmax(0, 1fr);
+            align-items: start;
+        }
+
+        .field > span {
+            padding-top: 9px;
+            color: var(--mute);
+            font-size: 15px;
+        }
+
+        .field input,
+        .field textarea {
+            display: block;
+            width: 100%;
+            height: 38px;
+            padding: 0 2px;
             outline: none;
+            resize: none;
+            overflow: hidden;
+            background: var(--dotline) left 0 top 31px / 5px 3px repeat-x;
+            color: var(--pen);
+            font-size: 17px;
+            line-height: 38px;
         }
 
-        .dialog-box input:focus {
-            border-color: var(--primary);
+        .field textarea {
+            /* Mỗi dòng chữ một hàng chấm */
+            background: radial-gradient(circle at 50% 32.5px, var(--dots) .85px, transparent 1.2px) left top / 5px 38px repeat;
         }
 
-        .dialog-actions {
+        .field input:focus,
+        .field textarea:focus {
+            --dots: var(--pen);
+        }
+
+        .field .f-name,
+        .field .f-price {
+            color: var(--ink);
+            font-weight: 700;
+        }
+
+        .field .f-who {
+            height: 44px;
+            background-position: left 0 top 38px;
+            color: var(--pen);
+            font: 400 20px/44px var(--f-hand);
+        }
+
+        .field.who > span {
+            padding-top: 15px;
+        }
+
+        .field-error {
+            margin: 2px 0 0 76px;
+            color: var(--stamp);
+            font-size: 15px;
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 8px 0 6px;
+        }
+
+        .chips:empty {
+            display: none;
+        }
+
+        .chip {
+            min-height: 34px;
+            padding: 0 12px;
+            border-radius: 17px;
+            box-shadow: inset 0 0 0 1.5px var(--line);
+            font-size: 15px;
+        }
+
+        .chip[aria-pressed="true"] {
+            background: var(--pen);
+            color: #fff;
+            box-shadow: none;
+        }
+
+        .tops {
+            margin-top: 9px;
+            padding: 12px 16px 10px;
+            border-radius: 6px;
+            background: var(--paper);
+        }
+
+        .tops legend {
+            float: left;
+            width: 100%;
+            margin-bottom: 4px;
+            font: 800 18px/1.3 var(--f-sign);
+        }
+
+        .tops div {
+            clear: both;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            column-gap: 20px;
+        }
+
+        .topping {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-height: 44px;
+            padding: 4px 0;
+            font-size: 15.5px;
+            line-height: 1.2;
+        }
+
+        .topping span {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .topping b {
+            margin-left: auto;
+            font-weight: 600;
+            color: var(--mute);
+        }
+
+        .topping:has(:checked) span {
+            font-weight: 700;
+        }
+
+        .sheet-foot {
+            display: flex;
+            flex: none;
+            align-items: center;
+            gap: 14px;
+            padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+            background: var(--paper);
+        }
+
+        .sheet-foot .step .round {
+            width: 44px;
+            height: 44px;
+        }
+
+        .sheet-foot .step output {
+            width: 34px;
+        }
+
+        .sheet-foot .btn {
+            flex: 1;
+        }
+
+        .sheet-foot .btn b {
+            font: 800 18px/1 var(--f-sign);
+        }
+
+        /* --- Hỏi lại trước khi xóa --- */
+        .ask {
+            width: min(340px, calc(100% - 32px));
+            margin: auto;
+            padding: 22px 20px 18px;
+            border-radius: 6px;
+            background: var(--paper);
+        }
+
+        .ask h2 {
+            font: 800 21px/1.35 var(--f-sign);
+        }
+
+        .ask p {
+            margin-top: 4px;
+            color: var(--mute);
+        }
+
+        .ask-row {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-top: 16px;
+            gap: 8px;
+            margin-top: 18px;
         }
 
-        .dlg-btn {
-            padding: 12px;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            background: #fff;
-            color: #475569;
-            font-size: 14px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .dlg-btn.ok {
-            border-color: var(--primary);
-            background: var(--primary);
+        /* --- Lời báo ngắn --- */
+        .notice {
+            position: fixed;
+            left: 50%;
+            top: calc(10px + env(safe-area-inset-top));
+            z-index: 50;
+            max-width: calc(100% - 32px);
+            padding: 11px 18px;
+            border-radius: 6px;
+            background: var(--ink);
             color: #fff;
+            transform: translate(-50%, calc(-100% - 30px));
+            transition: transform .22s cubic-bezier(.2, .8, .2, 1);
+            pointer-events: none;
         }
 
-        .dlg-btn.ok.danger {
-            border-color: #e11d48;
-            background: #e11d48;
+        .notice.show {
+            transform: translate(-50%, 0);
         }
 
-        @media (min-width: 768px) {
-            .modal-overlay {
+        /* ===== ẢNH BILL GỬI QUÁN ===== */
+        .bill {
+            position: absolute;
+            left: -9999px;
+            top: 0;
+            width: 400px;
+            padding: 14px 12px 12px;
+            background: var(--c);
+            color: var(--on);
+        }
+
+        .bill-head {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            padding: 0 6px 12px;
+        }
+
+        .bill-shop {
+            font: 800 26px/1.3 var(--f-sign);
+        }
+
+        .bill-when {
+            text-align: right;
+            font-size: 15px;
+            line-height: 1.35;
+        }
+
+        .bill-item {
+            position: relative;
+            display: flex;
+            gap: 6px;
+            margin-top: 7px;
+            padding: 14px 18px 14px 15px;
+            border-radius: 6px;
+            background: var(--paper);
+            color: var(--ink);
+        }
+
+        /* Khung vẽ bằng phần tử thật vì html2canvas không vẽ được khung bằng nền như .nhan */
+        .bill-frame {
+            position: absolute;
+            inset: 5px;
+            overflow: hidden;
+        }
+
+        .bill-frame b {
+            position: absolute;
+            inset: 0;
+            border: 1.2px solid var(--c);
+        }
+
+        .bill-frame i {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border: 1.2px solid var(--c);
+            border-radius: 50%;
+            background: var(--paper);
+        }
+
+        .bill-frame i:nth-of-type(1) { left: -7px; top: -7px; }
+        .bill-frame i:nth-of-type(2) { right: -7px; top: -7px; }
+        .bill-frame i:nth-of-type(3) { left: -7px; bottom: -7px; }
+        .bill-frame i:nth-of-type(4) { right: -7px; bottom: -7px; }
+
+        .bill-no {
+            width: 24px;
+            font: 800 18px/1.3 var(--f-sign);
+        }
+
+        .bill-text {
+            flex: 1;
+            font-size: 16px;
+            overflow-wrap: anywhere;
+        }
+
+        .bill-name {
+            font-size: 18px;
+            font-weight: 400;
+        }
+
+        .bill-name b {
+            font-weight: 700;
+        }
+
+        .bill-who {
+            margin-top: 4px;
+            line-height: 32px;
+        }
+
+        .bill-who .hand {
+            font-size: 17px;
+        }
+
+        .bill-side {
+            text-align: right;
+        }
+
+        .bill-qty {
+            font: 800 20px/1.2 var(--f-sign);
+        }
+
+        .bill-price {
+            margin-top: 2px;
+            white-space: nowrap;
+        }
+
+        .bill-total {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 6px 4px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .bill-total b {
+            font: 800 26px/1.2 var(--f-sign);
+        }
+
+        /* ===== ĐIỆN THOẠI: Ô TÌM MỞ RỘNG KHI ĐANG GÕ ===== */
+        @media not all and (min-width: 768px) and (min-height: 480px) {
+            .top.searching .sign {
+                display: none;
+            }
+
+            .top.searching .top-row {
+                padding: 4px 12px 10px;
+            }
+        }
+
+        /* ===== MÁY TÍNH BẢNG TRỞ LÊN: ĐƠN HÀNG LUÔN HIỆN BÊN PHẢI ===== */
+        @media (min-width: 768px) and (min-height: 480px) {
+            .app {
+                grid-template-columns: minmax(0, 1fr) 360px;
+            }
+
+            .order {
+                position: static;
+                transform: none;
+                visibility: visible;
+                transition: background-color .25s;
+                min-height: 0;
+            }
+
+            .order-close,
+            .order-custom,
+            .dock {
+                display: none !important;
+            }
+
+            .top {
+                padding-top: 12px;
+            }
+
+            .top-row {
+                gap: 16px;
+                padding: 0 24px 10px;
+            }
+
+            .sign button {
+                font-size: 32px;
+            }
+
+            .search {
+                max-width: 340px;
+                margin-left: auto;
+            }
+
+            .btn-top {
+                display: inline-flex;
                 align-items: center;
-            }
-
-            .modal-content {
-                width: 450px;
-                height: 85dvh;
+                gap: 6px;
+                min-height: 40px;
+                padding: 0 16px 0 12px;
                 border-radius: 20px;
+                box-shadow: inset 0 0 0 1.5px var(--on);
+                font-weight: 600;
+                white-space: nowrap;
             }
 
-            #topping-modal .modal-content {
-                width: 380px;
-                height: auto;
+            .btn-top:focus-visible {
+                outline-color: var(--on);
             }
 
-            .modal-header {
-                border-radius: 20px 20px 0 0;
+            .tabs {
+                padding: 0 14px;
+            }
+
+            .list {
+                padding: 0 24px 40px;
+            }
+
+            .cat {
+                padding-top: 26px;
+            }
+
+            .cat h2 {
+                font-size: 23px;
+            }
+
+            .order-head {
+                min-height: 68px;
+                padding: 12px 8px 8px 20px;
+            }
+
+            .order-scroll {
+                padding: 2px 16px 16px;
+            }
+
+            .shops {
+                width: min(620px, calc(100% - 32px));
+                height: fit-content;
+                max-height: calc(100% - 32px);
+                margin: auto;
+                border-radius: 14px;
+            }
+
+            .wall {
+                grid-auto-rows: minmax(120px, max-content);
+            }
+
+            .sheet {
+                width: 460px;
+                margin: auto;
+                border-radius: 14px;
+            }
+        }
+
+        /* ===== MÁY TÍNH: THÊM CỘT QUÁN VÀ NHÓM MÓN BÊN TRÁI ===== */
+        @media (min-width: 1100px) and (min-height: 480px) {
+            .app {
+                grid-template-columns: 232px minmax(0, 1fr) 392px;
+            }
+
+            .side {
+                display: flex;
+                flex-direction: column;
+                gap: 22px;
+                min-height: 0;
+                padding: 16px 0 24px;
+                overflow-y: auto;
+                scrollbar-width: thin;
+            }
+
+            .side-shops {
+                display: grid;
+                gap: 5px;
+            }
+
+            .side .tile {
+                flex-direction: row;
+                justify-content: flex-start;
+                align-items: center;
+                gap: 8px;
+                min-height: 44px;
+                margin-right: 26px;
+                padding: 5px 12px 5px 20px;
+                border-radius: 0 6px 6px 0;
+                transition: margin-right .18s;
+            }
+
+            .side .tile:hover {
+                margin-right: 16px;
+            }
+
+            .side .tile[aria-current] {
+                margin-right: 0;
+                border-radius: 0;
+            }
+
+            .side .tile-name {
+                font-size: 18px;
+            }
+
+            .side .tile-top {
+                order: 2;
+                width: auto;
+                margin-left: auto;
+            }
+
+            .side .tile-tag {
+                padding: 2px 8px;
+                font-size: 14px;
+            }
+
+            .side .tile-name:only-child {
+                margin-top: 0;
+            }
+
+            .side .tile-here,
+            .side .tile-sells {
+                display: none;
+            }
+
+            .side-cats {
+                display: grid;
+            }
+
+            .side-cat {
+                min-height: 34px;
+                padding: 5px 16px 5px 20px;
+                text-align: left;
+                font-size: 15.5px;
+            }
+
+            .side-cat:hover {
+                color: var(--deep);
+            }
+
+            .side-cat[aria-current] {
+                box-shadow: inset 5px 0 0 var(--c);
+                font-weight: 700;
+            }
+
+            .tabs {
+                display: none;
+            }
+
+            .top {
+                padding: 14px 0 6px;
+            }
+
+            .top-row {
+                padding: 0 32px 8px;
+            }
+
+            .sign button {
+                min-height: 52px;
+                font-size: 38px;
+                cursor: default;
+            }
+
+            .sign .ic {
+                display: none;
+            }
+
+            .list {
+                padding: 0 32px 48px;
+            }
+
+            .dish-row:hover .dish-name {
+                color: var(--deep);
+            }
+        }
+
+        @media (hover: hover) {
+            .round:hover {
+                box-shadow: inset 0 0 0 1.5px var(--deep);
+            }
+
+            .chip:not([aria-pressed="true"]):hover,
+            .thu[aria-pressed="false"]:hover {
+                border-color: var(--pen);
+                color: var(--pen);
+            }
+
+            .tem-main:hover .tem-name,
+            .tem-main:hover .tem-hint {
+                color: var(--deep);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation: none !important;
+                transition: none !important;
+                scroll-behavior: auto !important;
             }
         }
     </style>
 </head>
 
 <body>
+    <!-- Bộ hình nhỏ dùng chung -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+        <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+        <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10.5 11v5M13.5 11v5"/></symbol>
+        <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+        <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.6-4.6"/></symbol>
+    </svg>
 
-    <!-- CỤM HEADER CỐ ĐỊNH HOÀN TOÀN TRÊN ĐỈNH -->
-    <div class="fixed-top-header">
-        <!-- 1. Tab Chọn Quán -->
-        <div class="shop-selector" id="shop-tabs"></div>
+    <div class="app">
 
-        <!-- 2. Tên Quán + Nút Món Ngoài -->
-        <div class="menu-header-bar">
-            <div class="search-box">
-                <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-                <input type="text" id="menu-search" placeholder="Tìm món…" autocomplete="off" enterkeyhint="search" oninput="applySearch()">
-                <button class="search-clear" onclick="clearSearch()" aria-label="Xóa tìm kiếm">&times;</button>
-            </div>
-            <button class="btn-add-custom" onclick="addCustomItem()">+ Món ngoài</button>
-        </div>
+        <!-- CỘT TRÁI: QUÁN VÀ NHÓM MÓN (chỉ hiện trên máy tính) -->
+        <aside class="side">
+            <nav class="side-shops" id="side-shops" aria-label="Chọn quán"></nav>
+            <nav class="side-cats" id="side-cats" aria-label="Nhóm món"></nav>
+        </aside>
 
-        <!-- 3. Tab Chọn Danh Mục (Cuộn ngang) -->
-        <div class="category-selector" id="category-tabs"></div>
-    </div>
-
-    <!-- KHUNG CHỨA DANH SÁCH MÓN (CHỈ KHUNG NÀY CUỘN) -->
-    <div class="menu-section">
-        <div class="menu-scroll-container" id="menu-scroll-view"></div>
-        <div class="empty-state" id="empty-state">Không tìm thấy món phù hợp</div>
-        <div class="toast" id="toast"></div>
-    </div>
-
-    <!-- Nút giỏ hàng nổi -->
-    <button class="cart-fab" onclick="toggleBillModal(true)">
-        <svg viewBox="0 0 24 24">
-            <path
-                d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" />
-        </svg>
-        <div class="cart-badge" id="cart-badge">0</div>
-    </button>
-
-    <!-- Modal Giỏ Hàng -->
-    <div class="modal-overlay" id="bill-modal" onclick="if (event.target === this) toggleBillModal(false)">
-        <div class="modal-content">
-            <div class="modal-header">
-                <div>
-                    <h3>Đơn hàng</h3>
-                    <div class="modal-sub" id="bill-sub"></div>
-                </div>
-                <button class="btn-close-modal" onclick="toggleBillModal(false)" aria-label="Đóng">&times;</button>
-            </div>
-
-            <div id="bill-container">
-                <div class="order-list" id="order-list"></div>
-            </div>
-
-            <div class="total-area">
-                <div class="total-summary">
-                    <div class="summary-row">
-                        <span>Tổng tiền</span>
-                        <span id="total-price">0đ</span>
+        <!-- MENU CỦA QUÁN ĐANG MỞ -->
+        <main class="menu" id="menu">
+            <header class="top" id="top">
+                <div class="top-row">
+                    <h1 class="sign">
+                        <button type="button" id="btn-shops" aria-haspopup="dialog">
+                            <span id="shop-name"></span>
+                            <svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>
+                            <span class="sr">, đổi quán khác</span>
+                        </button>
+                    </h1>
+                    <div class="search" id="search">
+                        <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+                        <input type="text" id="menu-search" placeholder="Tìm món" aria-label="Tìm món" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+                        <button type="button" class="search-clear" id="search-clear" aria-label="Xóa chữ đang tìm"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
                     </div>
-                    <div class="summary-row" id="total-paid-row" style="display: none; color: #27ae60;">
-                        <span>Đã thu</span>
-                        <span id="total-paid">0đ</span>
+                    <button type="button" class="btn-top" data-act="custom"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Món ngoài</button>
+                </div>
+                <nav class="tabs" id="tabs" aria-label="Nhóm món"></nav>
+            </header>
+
+            <!-- Chỉ khung này cuộn, đầu trang luôn đứng yên -->
+            <div class="list" id="list"></div>
+
+            <!-- THANH DƯỚI (điện thoại) -->
+            <div class="dock">
+                <button type="button" class="fresh nhan" id="fresh" hidden></button>
+                <div class="bar">
+                    <button type="button" class="bar-custom" data-act="custom"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Món ngoài</button>
+                    <button type="button" class="btn fill bar-order" id="btn-order"></button>
+                </div>
+            </div>
+        </main>
+
+        <!-- ĐƠN HÀNG -->
+        <section class="order" id="order" aria-labelledby="order-title">
+            <header class="order-head">
+                <h2 id="order-title"></h2>
+                <button type="button" id="btn-clear">Xóa hết</button>
+                <button type="button" class="order-close" id="btn-close-order" aria-label="Đóng đơn hàng"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></button>
+            </header>
+            <div class="order-scroll" id="order-scroll">
+                <ol id="order-list"></ol>
+                <button type="button" class="order-custom" data-act="custom"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Món ngoài menu</button>
+            </div>
+            <footer class="order-foot">
+                <div class="sum-row">
+                    <div>
+                        <span id="sum-label">Cần thu</span>
+                        <output id="sum-remain">0đ</output>
                     </div>
-                    <div class="summary-row remain-row">
-                        <span>CẦN THU</span>
-                        <span id="total-remain" style="color: var(--accent)">0đ</span>
-                    </div>
+                    <label class="check"><input type="checkbox" class="tick" id="toggle-print-price">Hiện giá trên bill</label>
                 </div>
-
-                <div class="bill-options">
-                    <label class="opt-toggle">
-                        <input type="checkbox" id="toggle-print-price">
-                        Hiện giá khi tải bill
-                    </label>
-                    <button id="btn-zalo" class="btn-zalo" onclick="contactZalo()" style="display: none;">Gửi bill Zalo</button>
+                <p class="sum-note" id="sum-note"></p>
+                <div class="foot-row">
+                    <a class="btn btn-zalo" id="btn-zalo" target="_blank" rel="noopener">Mở Zalo quán</a>
+                    <button type="button" class="btn fill" id="btn-bill">Tải ảnh bill</button>
                 </div>
-
-                <div class="btn-group">
-                    <button class="btn-clear" onclick="clearAll()">Xóa hết</button>
-                    <button class="btn-download" onclick="downloadFullBill()">Tải ảnh bill</button>
-                </div>
-            </div>
-        </div>
+            </footer>
+        </section>
     </div>
 
-    <!-- Modal Topping -->
-    <div class="modal-overlay" id="topping-modal" onclick="if (event.target === this) closeToppingModal()">
-        <div class="modal-content">
-            <div class="modal-header">
-                <div>
-                    <h3>Chọn topping</h3>
-                    <div class="modal-sub" id="topping-modal-title"></div>
+    <!-- CHỌN QUÁN (điện thoại, máy tính bảng) -->
+    <dialog class="shops" id="shops" aria-labelledby="shops-title">
+        <header class="shops-head">
+            <h2 id="shops-title">Chọn quán</h2>
+            <button type="button" class="x" data-act="close-dialog" aria-label="Đóng"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+        </header>
+        <div class="wall" id="wall"></div>
+    </dialog>
+
+    <!-- PHIẾU SỬA MÓN, CŨNG LÀ PHIẾU THÊM MÓN NGOÀI -->
+    <dialog class="sheet" id="edit" aria-labelledby="edit-title">
+        <div class="sheet-in">
+            <header class="sheet-head">
+                <h2 id="edit-title"></h2>
+                <button type="button" class="x" data-act="close-dialog" aria-label="Đóng"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+            </header>
+            <div class="sheet-body" id="edit-body">
+                <div class="nhan fields">
+                    <label class="field"><span>Tên món</span><textarea class="f-name" id="f-name" rows="1" enterkeyhint="done"></textarea></label>
+                    <p class="field-error" id="f-error" role="alert" hidden>Ghi tên món trước đã.</p>
+                    <label class="field"><span>Đơn giá</span><input class="f-price" id="f-price" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done"></label>
+                    <label class="field"><span>Ghi chú</span><textarea id="f-note" rows="1" enterkeyhint="done"></textarea></label>
+                    <div class="chips" id="note-chips"></div>
+                    <label class="field who"><span>Người đặt</span><input class="f-who" id="f-who" type="text" autocomplete="off" enterkeyhint="done"></label>
+                    <div class="chips" id="who-chips"></div>
                 </div>
-                <button class="btn-close-modal" onclick="closeToppingModal()" aria-label="Đóng">&times;</button>
+                <fieldset class="tops" id="tops">
+                    <legend>Topping</legend>
+                    <div id="top-list"></div>
+                </fieldset>
             </div>
-            <div id="topping-options-list"></div>
-            <div class="topping-footer">
-                <button class="btn-primary" onclick="closeToppingModal()">Xong</button>
-            </div>
+            <footer class="sheet-foot">
+                <div class="step" id="edit-step"></div>
+                <button type="button" class="btn fill" id="edit-done"></button>
+            </footer>
         </div>
-    </div>
+    </dialog>
 
-    <!-- Hộp thoại xác nhận / nhập liệu -->
-    <div class="modal-overlay" id="dialog" onclick="if (event.target === this) closeDialog(null)">
-        <div class="dialog-box">
-            <h4 id="dialog-title"></h4>
-            <p id="dialog-msg"></p>
-            <input type="text" id="dialog-input" autocomplete="off" onkeydown="if (event.key === 'Enter') dialogOk()">
-            <div class="dialog-actions">
-                <button class="dlg-btn" onclick="closeDialog(null)">Hủy</button>
-                <button class="dlg-btn ok" id="dialog-ok" onclick="dialogOk()">OK</button>
-            </div>
+    <!-- HỎI LẠI TRƯỚC KHI XÓA -->
+    <dialog class="ask" id="ask" aria-labelledby="ask-title">
+        <h2 id="ask-title"></h2>
+        <p id="ask-text"></p>
+        <div class="ask-row">
+            <button type="button" class="btn" data-act="close-dialog">Giữ lại</button>
+            <button type="button" class="btn danger" id="ask-yes">Xóa hết</button>
         </div>
-    </div>
+    </dialog>
 
-    <!-- JAVASCRIPT LOGIC -->
+    <div class="notice" id="notice" role="status"></div>
+
     <script>
+        /* ===== DỮ LIỆU MENU: thêm quán, thêm món, sửa giá ở đây ===== */
         const shopsData = {
             'shop1': {
                 name: 'Tuyền Bé',
@@ -1681,550 +2563,840 @@
             }
         };
 
+        /* Màu của từng quán, lấy từ ly nước của quán đó.
+           c: màu nền, on: chữ trên nền đó, deep: chữ nhấn trên giấy trắng, soft: nền nhạt.
+           Quán mới chưa có màu sẽ tự mượn một màu trong danh sách này. */
+        const shopThemes = {
+            'shop1': {c: '#6e4aa8', on: '#ffffff', deep: '#5b3a92', soft: '#efe9f8'}, // khoai môn
+            'shop2': {c: '#b5203e', on: '#ffffff', deep: '#a31a36', soft: '#fbe8ec'}, // hibiscus
+            'shop3': {c: '#ee8238', on: '#2a1304', deep: '#a0450b', soft: '#fdecdf'}, // thái đỏ
+            'shop4': {c: '#1f7a4a', on: '#ffffff', deep: '#1a6a40', soft: '#e3f3e9'}, // lá dứa
+            'shop5': {c: '#0e6fc0', on: '#ffffff', deep: '#0b5fa6', soft: '#e2effb'}, // soda blue
+            'shop6': {c: '#f6be1a', on: '#2b1f00', deep: '#7a5800', soft: '#fff3cf'}, // chanh dây
+            'shop7': {c: '#3b2219', on: '#ffffff', deep: '#5a3425', soft: '#f2ebe7'}, // đường đen
+            'shop8': {c: '#f28faa', on: '#3a0a19', deep: '#ad2850', soft: '#fdeaf0'}  // dâu
+        };
+
+        /* Ghi chú hay dùng, chạm là điền */
+        const quickNotes = ['Ít đường', 'Ít đá', 'Không đá', 'Đá riêng'];
+
         const LAST_SHOP_KEY = 'last_visited_shop';
-        let currentShopId = 'shop1';
+        let currentShopId = Object.keys(shopsData)[0];
         let currentOrder = [];
-        let activeItemIndex = null;
 
-        function initApp() {
-            bindMenuEvents();
-            renderShopTabs();
-            let savedShop = localStorage.getItem(LAST_SHOP_KEY);
-            if (!savedShop || !shopsData[savedShop]) {
-                savedShop = Object.keys(shopsData)[0];
+        const $ = id => document.getElementById(id);
+        const icon = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+        const wide = matchMedia('(min-width: 768px) and (min-height: 480px)'); // từ cỡ này đơn hàng luôn hiện bên phải
+
+        /* ----- Lưu trên máy ----- */
+        // Trình duyệt chặn bộ nhớ thì vẫn chạy được, chỉ là đóng trang sẽ mất đơn
+        const store = {
+            temp: {},
+            get(key) {
+                try { return localStorage.getItem(key); } catch (e) { return this.temp[key] || null; }
+            },
+            set(key, value) {
+                try { localStorage.setItem(key, value); } catch (e) { this.temp[key] = value; }
             }
-            switchShop(savedShop);
+        };
+
+        function readCart(shopId) {
+            try { return JSON.parse(store.get(shopsData[shopId].storageKey)) || []; } catch (e) { return []; }
         }
 
-        function renderShopTabs() {
-            const tabsContainer = document.getElementById('shop-tabs');
-            tabsContainer.innerHTML = '';
-            for (let shopId in shopsData) {
-                const shop = shopsData[shopId];
-                const btn = document.createElement('button');
-                btn.id = 'btn-' + shopId;
-                btn.className = `shop-btn ${shopId === currentShopId ? 'active' : ''}`;
-                btn.innerText = shop.name;
-                btn.onclick = () => switchShop(shopId);
-                tabsContainer.appendChild(btn);
-            }
+        function saveCart() {
+            store.set(shopsData[currentShopId].storageKey, JSON.stringify(currentOrder));
         }
 
-        function switchShop(shopId) {
-            currentShopId = shopId;
-            const shop = shopsData[shopId];
-            localStorage.setItem(LAST_SHOP_KEY, shopId);
-
-            document.querySelectorAll('.shop-btn').forEach(btn => btn.classList.remove('active'));
-            const activeBtn = document.getElementById('btn-' + shopId);
-            if (activeBtn) {
-                activeBtn.classList.add('active');
-                activeBtn.scrollIntoView({behavior: 'smooth', block: 'nearest', inline: 'center'});
-            }
-
-            const searchEl = document.getElementById('menu-search');
-            searchEl.value = '';
-            searchEl.placeholder = 'Tìm món tại ' + shop.name + '…';
-
-            const btnZalo = document.getElementById('btn-zalo');
-            if (shop.phone) {
-                btnZalo.style.display = 'flex';
-            } else {
-                btnZalo.style.display = 'none';
-            }
-
-            currentOrder = JSON.parse(localStorage.getItem(shop.storageKey)) || [];
-            // Giỏ cũ chưa có danh mục: tự tìm lại theo tên món
-            currentOrder.forEach(o => {
-                if (o.cat !== undefined) return;
-                o.cat = Object.keys(shop.menu).find(c => shop.menu[c].some(i => i.name === o.name)) || '';
-            });
-
-            renderCategorizedMenu();
-            renderOrder();
-        }
-
+        /* ----- Chữ và số ----- */
         const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-        const normalize = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').trim();
-        const prettyCat = s => { const l = s.toLowerCase(); return l.charAt(0).toUpperCase() + l.slice(1); };
-        // Tên danh mục gọn (bỏ phần trong ngoặc), vd "SỮA CHUA (700ML)" -> "Sữa chua"
-        const catLabel = c => c ? prettyCat(c.replace(/\s*\([^)]*\)\s*/g, ' ').trim()) : '';
-        // Tên hiển thị trong giỏ/bill: "Sữa chua – Dâu tây". Bỏ tiền tố nếu tên món đã bắt đầu bằng danh mục.
-        function fullName(item) {
+        const normalize = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').trim();
+        const money = n => n.toLocaleString('vi-VN') + 'đ';
+        const shortPrice = n => n && n % 1000 === 0 ? n / 1000 + 'k' : money(n);
+        const digits = s => parseInt(String(s).replace(/\D/g, ''), 10) || 0;
+
+        // Tên riêng trong tên nhóm, giữ chữ hoa khi viết thường cả cụm
+        const properNames = {'thái lan': 'Thái Lan', 'soda ý': 'Soda Ý', 'mc đài': 'MC Đài'};
+        function prettyCat(cat) {
+            let s = cat.toLowerCase();
+            for (const k in properNames) s = s.replace(k, properNames[k]);
+            return s.charAt(0).toUpperCase() + s.slice(1);
+        }
+
+        // Tên nhóm gọn (bỏ phần trong ngoặc), vd "SỮA CHUA (700ML)" -> "Sữa chua"
+        const catLabel = cat => cat ? prettyCat(cat.replace(/\s*\([^)]*\)\s*/g, ' ').trim()) : '';
+
+        // Tên trong đơn và trên bill: "Sữa chua – Dâu tây".
+        // Tên món đã mở đầu bằng 1-2 từ đầu của nhóm (vd "Trà sữa ...") thì không ghép thêm tên nhóm.
+        function nameParts(item) {
             const label = catLabel(item.cat);
-            if (!label) return item.name;
-            // Tên món đã mở đầu bằng 1-2 từ đầu của danh mục (vd "Trà sữa ...") thì không thêm tiền tố nữa
+            if (!label) return {group: '', name: item.name};
             const words = normalize(label).split(/\s+/);
             const head = words.slice(0, Math.min(2, words.length)).join(' ');
             const n = normalize(item.name);
-            if (n === head || n.startsWith(head + ' ')) return item.name;
-            return label + ' – ' + item.name;
+            if (n === head || n.startsWith(head + ' ')) return {group: '', name: item.name};
+            return {group: label, name: item.name};
         }
+
+        function fullName(item) {
+            const {group, name} = nameParts(item);
+            return group ? group + ' – ' + name : name;
+        }
+
         function splitName(full) {
             const m = full.match(/^(.*?)\s*\(([^)]*)\)\s*$/);
             return m && m[1] ? {main: m[1], sub: m[2]} : {main: full, sub: ''};
         }
 
-        let spyLock = false, spyTimer = null, spyRaf = 0, lastActiveCat = -1, toastTimer = null;
+        const isSize = sub => /^(size\s+\S+|[\d.,]+\s*(ml|l|lít|lit))$/i.test(sub);
 
-        function bindMenuEvents() {
-            const box = document.getElementById('menu-scroll-view');
-            box.addEventListener('scroll', onMenuScroll, {passive: true});
-            box.addEventListener('click', e => {
-                const row = e.target.closest('.menu-row');
-                if (!row) return;
-                if (e.target.closest('.row-minus')) {
-                    if (removeOneByName(row.dataset.name)) showToast('Đã bớt: ' + row.dataset.name);
-                    return;
-                }
-                const menu = shopsData[currentShopId].menu;
-                const cat = Object.keys(menu)[row.dataset.cat];
-                const item = menu[cat][row.dataset.idx];
-                addToOrder(item.name, item.price, cat);
-                row.classList.remove('flash');
-                void row.offsetWidth;
-                row.classList.add('flash');
-                showToast('Đã thêm: ' + fullName({name: item.name, cat}));
+        // Tên món trong đơn: tên và cỡ ly in đậm, phần mô tả trong ngoặc in thường
+        function nameHTML(full) {
+            const {main, sub} = splitName(full);
+            return sub && !isSize(sub) ? `<b>${esc(main)}</b> (${esc(sub)})` : `<b>${esc(full)}</b>`;
+        }
+
+        const toppingSum = item => item.toppings.reduce((sum, t) => sum + t.price, 0);
+        const lineTotal = item => (item.price + toppingSum(item)) * item.qty;
+        const countItems = order => order.reduce((sum, o) => sum + o.qty, 0);
+
+        /* ----- Quán ----- */
+        function themeOf(shopId) {
+            const all = Object.values(shopThemes);
+            return shopThemes[shopId] || all[Object.keys(shopsData).indexOf(shopId) % all.length];
+        }
+
+        // Ba nhóm món đầu của quán, để nhìn tường biển hiệu là biết quán bán gì
+        function shopSells(shopId) {
+            return Object.keys(shopsData[shopId].menu).slice(0, 3).map(catLabel)
+                .map((c, i, all) => `<span>${esc(i ? c.charAt(0).toLowerCase() + c.slice(1) : c)}${i < all.length - 1 ? ',' : ''}</span>`).join(' ');
+        }
+
+        function renderShops() {
+            const html = Object.keys(shopsData).map(id => {
+                const theme = themeOf(id);
+                const here = id === currentShopId;
+                const n = countItems(here ? currentOrder : readCart(id));
+                return `<button type="button" class="tile" data-shop="${id}" style="--c:${theme.c};--on:${theme.on}"${here ? ' aria-current="true"' : ''}>
+                    ${here || n ? `<span class="tile-top">${here ? '<span class="tile-here">Đang mở</span>' : ''}${n ? `<span class="tile-tag">${n} món</span>` : ''}</span>` : ''}
+                    <span class="tile-name">${esc(shopsData[id].name)}<span class="tile-sells">${shopSells(id)}</span></span>
+                </button>`;
+            }).join('');
+            $('side-shops').innerHTML = html;
+            $('wall').innerHTML = html;
+        }
+
+        function switchShop(shopId) {
+            currentShopId = shopId;
+            store.set(LAST_SHOP_KEY, shopId);
+            const shop = shopsData[shopId];
+
+            const theme = themeOf(shopId);
+            for (const k in theme) document.documentElement.style.setProperty('--' + k, theme[k]);
+            document.querySelector('meta[name="theme-color"]').content = theme.c;
+
+            $('shop-name').textContent = shop.name;
+            $('btn-zalo').style.display = shop.phone ? '' : 'none';
+            $('btn-zalo').href = 'https://zalo.me/' + shop.phone;
+
+            // Đơn lưu từ bản cũ chưa có nhóm món: tự tìm lại theo tên món
+            const findCat = name => Object.keys(shop.menu).find(c => shop.menu[c].some(i => i.name === name)) || '';
+            currentOrder = readCart(shopId).map(o => Object.assign(blankItem(o.name, o.price, findCat(o.name)), o));
+
+            hideFresh();
+            $('menu-search').value = '';
+            renderMenu();
+            renderOrder();
+            $('order-scroll').scrollTop = 0;
+        }
+
+        /* ----- Menu ----- */
+        // Các cỡ của cùng một món nằm liền nhau, vd "Olong sữa (Size M)" và "Olong sữa (Size L)", gộp thành một món
+        function groupSizes(items) {
+            const dishes = [];
+            items.forEach((item, idx) => {
+                const {main, sub} = splitName(item.name);
+                const last = dishes[dishes.length - 1];
+                const size = {idx, sub, item};
+                if (sub && last && last.main === main && last.sizes[0].sub) last.sizes.push(size);
+                else dishes.push({main, sizes: [size]});
+            });
+            return dishes;
+        }
+
+        const controls = label => `<div class="ctl">
+                <button type="button" class="round minus" aria-label="Bớt 1 ${esc(label)}">${icon('minus')}</button>
+                <output></output>
+                <button type="button" class="round plus" aria-label="Thêm ${esc(label)}">${icon('plus')}</button>
+            </div>`;
+
+        const sizeTag = sub => `<span class="dish-size">${esc(sub.replace(/^size\s+/i, ''))}</span>`;
+
+        const dishRow = (ci, {idx, item}, text, sub = '') => `<div class="dish-row" data-cat="${ci}" data-idx="${idx}">
+                <div class="dish-line">${text}<i class="dish-dots"></i><span class="dish-price">${shortPrice(item.price)}</span></div>
+                ${controls(item.name)}
+                ${sub ? `<span class="dish-sub">${esc(sub)}</span>` : ''}
+            </div>`;
+
+        function renderMenu() {
+            const menu = shopsData[currentShopId].menu;
+            const cats = Object.keys(menu);
+
+            $('list').innerHTML = cats.map((cat, ci) => `<section class="cat" id="cat-${ci}">
+                <h2>${esc(catLabel(cat))}${splitName(prettyCat(cat)).sub ? ` <small>${esc(splitName(prettyCat(cat)).sub)}</small>` : ''}</h2>
+                <ul class="dishes">${groupSizes(menu[cat]).map(d => {
+                    const search = esc(normalize(d.sizes.map(s => s.item.name).join(' ')));
+                    if (d.sizes.length === 1) {
+                        const sub = d.sizes[0].sub, inline = isSize(sub);
+                        return `<li class="dish" data-search="${search}">${dishRow(ci, d.sizes[0], `<span class="dish-name">${esc(d.main)}${inline ? ' ' + sizeTag(sub) : ''}</span>`, inline ? '' : sub)}</li>`;
+                    }
+                    return `<li class="dish sized" data-search="${search}">
+                        <span class="dish-name">${esc(d.main)}</span>
+                        <ul>${d.sizes.map(s => `<li>${dishRow(ci, s, sizeTag(s.sub))}</li>`).join('')}</ul>
+                    </li>`;
+                }).join('')}</ul>
+            </section>`).join('') + '<div class="nothing" id="nothing" hidden></div>';
+
+            const catButtons = cls => cats.map((cat, i) => `<button type="button" class="${cls}" data-goto="${i}">${esc(catLabel(cat))}</button>`).join('');
+            $('tabs').innerHTML = catButtons('tab');
+            $('side-cats').innerHTML = catButtons('side-cat');
+            $('tabs').scrollLeft = 0;
+            $('list').scrollTop = 0;
+            activeCat = -1;
+            setActiveCat(0);
+            applySearch();
+        }
+
+        // Số lượng đang có trong đơn, hiện ngay tại dòng món
+        function refreshCounts() {
+            const menu = shopsData[currentShopId].menu;
+            const cats = Object.keys(menu);
+            document.querySelectorAll('.dish-row').forEach(row => {
+                const cat = cats[row.dataset.cat];
+                const name = menu[cat][row.dataset.idx].name;
+                const n = currentOrder.reduce((sum, o) => o.name === name && o.cat === cat ? sum + o.qty : sum, 0);
+                row.classList.toggle('in-order', n > 0);
+                row.querySelector('output').textContent = n || '';
             });
         }
 
-        function showToast(msg) {
-            const t = document.getElementById('toast');
-            t.textContent = msg;
-            t.classList.add('show');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => t.classList.remove('show'), 1200);
+        /* ----- Tìm món ----- */
+        function applySearch() {
+            const input = $('menu-search');
+            const q = normalize(input.value);
+            const words = q.split(/\s+/).filter(Boolean);
+            const hasAll = text => words.every(w => text.includes(w));
+            const cats = Object.keys(shopsData[currentShopId].menu).map(c => normalize(catLabel(c)));
+            const dishes = [...document.querySelectorAll('.dish')];
+
+            // Tìm theo tên món trước; không có thì tìm cả tên nhóm, vd "sua chua dau"
+            let hits = dishes.filter(d => hasAll(d.dataset.search));
+            if (q && !hits.length) {
+                hits = dishes.filter(d => {
+                    const cat = cats[d.closest('.cat').id.slice(4)];
+                    return hasAll(cat + ' ' + d.dataset.search) && (cat.startsWith(q) || words.some(w => d.dataset.search.includes(w)));
+                });
+            }
+            const found = new Set(hits);
+            dishes.forEach(d => { d.hidden = !found.has(d); });
+            document.querySelectorAll('.cat').forEach(c => { c.hidden = !c.querySelector('.dish:not([hidden])'); });
+
+            const nothing = $('nothing');
+            nothing.hidden = hits.length > 0;
+            if (!hits.length) {
+                const typed = input.value.trim();
+                nothing.innerHTML = `<p>Menu ${esc(shopsData[currentShopId].name)} không có <b>${esc(typed)}</b>.</p>
+                    <button type="button" class="btn" data-act="custom" data-name="${esc(typed)}">${icon('plus')}Thêm thành món ngoài</button>`;
+            }
+            $('search').classList.toggle('has-text', !!input.value);
+            if (q) setActiveCat(-1); // kết quả đến từ nhiều nhóm nên không nhóm nào sáng
+            else onListScroll();
+            syncSearchMode();
         }
 
-        function renderCategoryTabs() {
-            const tabs = document.getElementById('category-tabs');
-            tabs.innerHTML = '';
-            lastActiveCat = -1;
-            Object.keys(shopsData[currentShopId].menu).forEach((cat, i) => {
-                const btn = document.createElement('button');
-                btn.className = 'category-btn' + (i === 0 ? ' active' : '');
-                btn.dataset.cat = i;
-                btn.textContent = prettyCat(cat);
-                btn.onclick = () => scrollToCategory(i);
-                tabs.appendChild(btn);
+        function syncSearchMode() {
+            const input = $('menu-search');
+            $('top').classList.toggle('searching', !!input.value || document.activeElement === input);
+        }
+
+        /* ----- Nhóm món: chạm để nhảy tới, cuộn thì tự sáng ----- */
+        let activeCat = -1, spyLock = false, spyTimer = 0, spyFrame = 0;
+
+        function setActiveCat(i) {
+            if (i === activeCat) return;
+            activeCat = i;
+            document.querySelectorAll('[data-goto]').forEach(b => {
+                if (+b.dataset.goto === i) b.setAttribute('aria-current', 'true');
+                else b.removeAttribute('aria-current');
             });
-            tabs.scrollLeft = 0;
+            const tabs = $('tabs'), tab = tabs.children[i];
+            if (tab) tabs.scrollTo({left: tab.offsetLeft - (tabs.clientWidth - tab.offsetWidth) / 2, behavior: 'smooth'});
         }
 
-        function setActiveCategory(i) {
-            if (i === lastActiveCat) return;
-            lastActiveCat = i;
-            const tabs = document.getElementById('category-tabs');
-            tabs.querySelectorAll('.category-btn').forEach(b => {
-                const on = +b.dataset.cat === i;
-                b.classList.toggle('active', on);
-                if (on) tabs.scrollTo({left: b.offsetLeft - tabs.clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth'});
-            });
-        }
-
-        function scrollToCategory(i) {
-            const search = document.getElementById('menu-search');
-            if (search.value) { search.value = ''; applySearch(); }
-            const box = document.getElementById('menu-scroll-view');
-            const el = document.getElementById('cat-' + i);
-            if (!el) return;
+        function goToCat(i) {
+            if ($('menu-search').value) {
+                $('menu-search').value = '';
+                applySearch();
+            }
+            const list = $('list');
             spyLock = true;
             clearTimeout(spyTimer);
-            setActiveCategory(i);
-            const top = el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
-            box.scrollTo({top, behavior: 'smooth'});
+            setActiveCat(i);
+            const top = i === 0 ? 0 : $('cat-' + i).getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
+            list.scrollTo({top, behavior: 'smooth'});
             spyTimer = setTimeout(() => { spyLock = false; }, 700);
         }
 
-        function onMenuScroll() {
-            if (spyLock || spyRaf) return;
-            spyRaf = requestAnimationFrame(() => {
-                spyRaf = 0;
-                const box = document.getElementById('menu-scroll-view');
-                const boxTop = box.getBoundingClientRect().top;
-                const groups = [...box.querySelectorAll('.category-group')].filter(g => g.style.display !== 'none');
-                if (!groups.length) return;
-                let active = groups[0];
-                groups.forEach(g => { if (g.getBoundingClientRect().top - boxTop <= 40) active = g; });
-                if (box.scrollTop + box.clientHeight >= box.scrollHeight - 4) active = groups[groups.length - 1];
-                setActiveCategory(+active.id.replace('cat-', ''));
+        function onListScroll() {
+            if (spyLock || spyFrame) return;
+            spyFrame = requestAnimationFrame(() => {
+                spyFrame = 0;
+                if (spyLock) return;
+                const list = $('list');
+                const top = list.getBoundingClientRect().top;
+                const cats = [...list.querySelectorAll('.cat:not([hidden])')];
+                if (!cats.length) return;
+                let now = cats[0];
+                cats.forEach(c => { if (c.getBoundingClientRect().top - top <= 60) now = c; });
+                if (list.scrollTop + list.clientHeight >= list.scrollHeight - 4) now = cats[cats.length - 1];
+                setActiveCat(+now.id.slice(4));
             });
         }
 
-        function applySearch() {
-            const input = document.getElementById('menu-search');
-            const q = normalize(input.value);
-            input.parentElement.classList.toggle('has-text', !!input.value);
-            let any = false;
-            document.querySelectorAll('.category-group').forEach(g => {
-                const rows = g.querySelectorAll('.menu-row');
-                let visible = 0;
-                rows.forEach(r => {
-                    const show = !q || r.dataset.search.includes(q);
-                    r.style.display = show ? '' : 'none';
-                    if (show) visible++;
-                });
-                g.style.display = visible ? '' : 'none';
-                if (visible) any = true;
-                g.querySelector('small').textContent = q ? visible + ' kết quả' : rows.length + ' món';
-            });
-            document.getElementById('empty-state').style.display = any ? 'none' : 'block';
+        /* ----- Thêm, bớt món ----- */
+        const blankItem = (name, price, cat = '') => ({name, cat, price, qty: 1, note: '', toppings: [], userTag: '', isPaid: false});
+
+        function addItem(item) {
+            currentOrder.push(item);
+            saveCart();
+            renderOrder({printed: currentOrder.length - 1});
+            if (wide.matches) {
+                $('order-scroll').scrollTo({top: $('order-scroll').scrollHeight, behavior: 'smooth'});
+            } else {
+                $('menu-search').blur(); // hạ bàn phím để thấy nhãn vừa in
+                showFresh();
+            }
         }
 
-        function clearSearch() {
-            const input = document.getElementById('menu-search');
-            input.value = '';
-            applySearch();
-            input.focus();
-        }
-
-        function renderCategorizedMenu() {
-            const menuData = shopsData[currentShopId].menu;
-            let html = '';
-            Object.keys(menuData).forEach((cat, ci) => {
-                const items = menuData[cat];
-                html += `<section class="category-group" id="cat-${ci}">
-                    <div class="category-group-title"><span>${esc(prettyCat(cat))}</span><small>${items.length} món</small></div>
-                    <div class="items-list">${items.map((item, ii) => {
-                        const {main, sub} = splitName(item.name);
-                        return `<div class="menu-row" data-cat="${ci}" data-idx="${ii}" data-name="${esc(item.name)}" data-search="${esc(normalize(item.name))}">
-                            <div class="row-info">
-                                <div class="row-name">${esc(main)}</div>
-                                ${sub ? `<div class="row-sub">${esc(sub)}</div>` : ''}
-                            </div>
-                            <span class="row-price">${item.price.toLocaleString('vi-VN')}đ</span>
-                            <div class="row-ctrl">
-                                <button type="button" class="row-minus" aria-label="Bớt 1">−</button>
-                                <span class="row-qty"></span>
-                                <button type="button" class="row-add" aria-label="Thêm 1">+</button>
-                            </div>
-                        </div>`;
-                    }).join('')}</div>
-                </section>`;
-            });
-            const box = document.getElementById('menu-scroll-view');
-            box.innerHTML = html;
-            box.scrollTop = 0;
-            renderCategoryTabs();
-            applySearch();
-            refreshMenuBadges();
-        }
-
-        function refreshMenuBadges() {
-            const rows = document.querySelectorAll('.menu-row');
-            if (!rows.length) return;
-            const counts = {};
-            currentOrder.forEach(o => { counts[o.name] = (counts[o.name] || 0) + o.qty; });
-            rows.forEach(r => {
-                const n = counts[r.dataset.name] || 0;
-                r.classList.toggle('in-cart', n > 0);
-                r.querySelector('.row-qty').textContent = n > 0 ? n : '';
-            });
-        }
-
-        function removeOneByName(name) {
+        function takeOne(name, cat) {
             for (let i = currentOrder.length - 1; i >= 0; i--) {
-                if (currentOrder[i].name === name) {
-                    if (currentOrder[i].qty > 1) currentOrder[i].qty--;
-                    else currentOrder.splice(i, 1);
-                    saveCartToStorage();
-                    renderOrder();
-                    return true;
+                if (currentOrder[i].name === name && currentOrder[i].cat === cat) {
+                    changeQty(i, -1);
+                    return;
                 }
             }
-            return false;
         }
 
-        function addToOrder(name, price, cat = '') {
-            currentOrder.push({name, cat, price, qty: 1, note: "", toppings: [], userTag: "", isPaid: false});
-            saveCartToStorage();
+        function changeQty(index, delta) {
+            const item = currentOrder[index];
+            item.qty += delta;
+            if (item.qty <= 0) currentOrder.splice(index, 1);
+            hideFresh();
+            saveCart();
             renderOrder();
         }
 
-        let dialogResolve = null, dialogWithInput = false;
+        /* Nhãn vừa in trên điện thoại: chạm vào để thêm topping, ghi chú, người đặt cho đúng món đó */
+        let freshTimer = 0;
 
-        function openDialog({title, message = '', input = false, value = '', numeric = false, okLabel = 'OK', danger = false}) {
-            return new Promise(resolve => {
-                if (dialogResolve) dialogResolve(null);
-                dialogResolve = resolve;
-                dialogWithInput = input;
-                document.getElementById('dialog-title').innerText = title;
-                const msg = document.getElementById('dialog-msg');
-                msg.innerText = message;
-                msg.style.display = message ? 'block' : 'none';
-                const inp = document.getElementById('dialog-input');
-                inp.style.display = input ? 'block' : 'none';
-                inp.value = value;
-                inp.inputMode = numeric ? 'numeric' : 'text';
-                const ok = document.getElementById('dialog-ok');
-                ok.innerText = okLabel;
-                ok.classList.toggle('danger', danger);
-                document.getElementById('dialog').classList.add('open');
-                if (input) setTimeout(() => { inp.focus(); inp.select(); }, 50);
+        function showFresh() {
+            const el = $('fresh');
+            const item = currentOrder[currentOrder.length - 1];
+            const {main, sub} = splitName(item.name);
+            el.innerHTML = `<b>${esc(isSize(sub) ? item.name : main)}</b><span>Thêm topping, ghi chú, người đặt</span>`;
+            el.hidden = false;
+            el.classList.remove('print');
+            void el.offsetWidth;
+            el.classList.add('print');
+            clearTimeout(freshTimer);
+            freshTimer = setTimeout(hideFresh, 5000);
+        }
+
+        function hideFresh() {
+            clearTimeout(freshTimer);
+            $('fresh').hidden = true;
+        }
+
+        /* ----- Đơn hàng ----- */
+        function stepper(item) {
+            const last = item.qty === 1;
+            return `<button type="button" class="round" data-act="less" data-key="less" aria-label="${last ? 'Xóa món này' : 'Bớt 1'}">${icon(last ? 'trash' : 'minus')}</button>
+                <output>${item.qty}</output>
+                <button type="button" class="round" data-act="more" data-key="more" aria-label="Thêm 1">${icon('plus')}</button>`;
+        }
+
+        function orderLabel(item, i, {printed, stamped}) {
+            const {group, name} = nameParts(item);
+            const tops = item.toppings.map(t => esc(t.name)).join(', ');
+            return `<li class="tem nhan${i === printed ? ' print' : ''}" data-index="${i}">
+                <span class="tem-no">${i + 1}</span>
+                <button type="button" class="tem-main" data-act="edit" data-key="edit">
+                    <span class="tem-name">${group ? esc(group) + ' – ' : ''}${nameHTML(name)}</span>
+                    ${tops ? `<span class="tem-top">+ ${tops}</span>` : ''}
+                    ${item.note ? `<span class="tem-note">${esc(item.note)}</span>` : ''}
+                    ${tops || item.note ? '' : '<span class="tem-hint">+ Topping, ghi chú</span>'}
+                </button>
+                <span class="tem-sum">${money(lineTotal(item))}</span>
+                <div class="step">${stepper(item)}</div>
+                <button type="button" class="tem-who" data-act="who" data-key="who">${item.userTag ? `<span class="sr">Người đặt: </span><span class="hand">${esc(item.userTag)}</span>` : 'Người đặt'}</button>
+                <button type="button" class="thu${i === stamped ? ' just' : ''}" data-act="paid" data-key="paid" aria-pressed="${!!item.isPaid}">${item.isPaid ? 'Đã thu' : 'Chưa thu'}</button>
+            </li>`;
+        }
+
+        function renderOrder(just = {}) {
+            const shop = shopsData[currentShopId];
+            const list = $('order-list');
+
+            // Vẽ lại danh sách nhưng giữ con trỏ bàn phím ở đúng nút vừa bấm
+            const focused = list.contains(document.activeElement) ? document.activeElement : null;
+            const focusKey = focused && focused.dataset.key;
+            const focusIndex = focused && focused.closest('.tem').dataset.index;
+
+            list.innerHTML = currentOrder.length
+                ? currentOrder.map((item, i) => orderLabel(item, i, just)).join('')
+                : '<li class="order-empty">Đơn chưa có món nào. Chạm dấu + cạnh món trong menu để thêm.</li>';
+
+            if (focusKey) {
+                const again = list.querySelector(`[data-index="${focusIndex}"] [data-key="${focusKey}"]`);
+                if (again) again.focus({preventScroll: true});
+            }
+
+            const n = countItems(currentOrder);
+            const total = currentOrder.reduce((sum, o) => sum + lineTotal(o), 0);
+            const paid = currentOrder.reduce((sum, o) => o.isPaid ? sum + lineTotal(o) : sum, 0);
+            const allPaid = total > 0 && paid === total;
+
+            $('order-title').textContent = 'Đơn ' + shop.name;
+            $('btn-clear').hidden = !n;
+            $('btn-bill').disabled = !n;
+            $('sum-label').textContent = allPaid ? 'Đã thu đủ' : 'Cần thu';
+            $('sum-remain').textContent = money(allPaid ? total : total - paid);
+            $('sum-note').textContent = n ? `${n} món${paid && !allPaid ? `, tổng ${money(total)}, đã thu ${money(paid)}` : ''}` : '';
+
+            $('btn-order').classList.toggle('is-empty', !n);
+            $('btn-order').innerHTML = n
+                ? `Xem đơn <span class="bar-count">${n}</span><span class="bar-total">${money(total)}</span>`
+                : 'Đơn chưa có món';
+
+            refreshCounts();
+            renderShops();
+        }
+
+        function togglePaid(index) {
+            const item = currentOrder[index];
+            item.isPaid = !item.isPaid;
+            saveCart();
+            renderOrder({stamped: item.isPaid ? index : -1});
+        }
+
+        /* Trên điện thoại đơn hàng là một màn hình trượt lên; nút Back của Android cũng đóng được */
+        let orderWatcher = null;
+
+        function openOrder() {
+            if (wide.matches) return;
+            hideFresh();
+            $('order').classList.add('open');
+            syncPanels();
+            if ('CloseWatcher' in window) {
+                orderWatcher = new CloseWatcher();
+                orderWatcher.onclose = closeOrder;
+            }
+            $('btn-close-order').focus({preventScroll: true});
+        }
+
+        function closeOrder() {
+            if (!$('order').classList.contains('open')) return;
+            $('order').classList.remove('open');
+            if (orderWatcher) { orderWatcher.destroy(); orderWatcher = null; }
+            syncPanels();
+            $('btn-order').focus({preventScroll: true});
+        }
+
+        function syncPanels() {
+            const open = $('order').classList.contains('open');
+            $('menu').inert = open && !wide.matches;
+            $('order').inert = !open && !wide.matches;
+        }
+
+        /* ----- Phiếu sửa món ----- */
+        let editIndex = -1, draft = null; // draft: món ngoài đang ghi dở, chưa vào đơn
+        const editItem = () => draft || currentOrder[editIndex];
+
+        function openDialog(dialog) {
+            if (dialog.showModal) dialog.showModal();
+            else dialog.setAttribute('open', '');
+        }
+
+        function closeDialog(dialog) {
+            if (dialog.close) dialog.close();
+            else dialog.removeAttribute('open');
+        }
+
+        function openEdit(index, focusWho) {
+            draft = null;
+            editIndex = index;
+            hideFresh();
+            $('edit-title').textContent = 'Món số ' + (index + 1);
+            fillEdit();
+            openDialog($('edit'));
+            fitText();
+            if (focusWho) $('f-who').focus();
+        }
+
+        function openCustom(name = '') {
+            draft = blankItem(name, 25000);
+            editIndex = -1;
+            hideFresh();
+            $('edit-title').textContent = 'Món ngoài menu';
+            fillEdit();
+            openDialog($('edit'));
+            fitText();
+            const field = name ? $('f-price') : $('f-name');
+            field.focus();
+            field.select();
+        }
+
+        function fillEdit() {
+            const item = editItem();
+            $('f-name').value = fullName(item);
+            $('f-price').value = money(item.price);
+            $('f-note').value = item.note;
+            $('f-who').value = item.userTag;
+            $('f-error').hidden = true;
+            $('edit-body').scrollTop = 0;
+
+            const toppings = shopsData[currentShopId].toppings || [];
+            $('tops').hidden = !toppings.length;
+            $('top-list').innerHTML = toppings.map((t, i) => `<label class="topping">
+                    <input type="checkbox" class="tick" data-topping="${i}"${item.toppings.some(x => x.name === t.name) ? ' checked' : ''}>
+                    <span>${esc(t.name).replace(/\//g, '/<wbr>')}</span><b>${shortPrice(t.price)}</b>
+                </label>`).join('');
+
+            $('who-chips').innerHTML = knownPeople().map(p => `<button type="button" class="chip" data-who="${esc(p)}">${esc(p)}</button>`).join('');
+            $('note-chips').innerHTML = quickNotes.map(n => `<button type="button" class="chip" data-note="${esc(n)}">${esc(n)}</button>`).join('');
+            refreshEdit();
+        }
+
+        // Phần đổi theo từng thao tác: số lượng, tiền, các nút chọn nhanh
+        function refreshEdit() {
+            const item = editItem();
+            const total = `<b>${money(lineTotal(item))}</b>`;
+            $('edit-step').innerHTML = stepper(item);
+            if (draft && item.qty === 1) { // món chưa vào đơn thì chưa có gì để xóa
+                const less = $('edit-step').firstElementChild;
+                less.innerHTML = icon('minus');
+                less.disabled = true;
+            }
+            $('edit-done').innerHTML = (draft ? 'Thêm vào đơn ' : 'Xong ') + total;
+            const notes = splitNotes(item.note).map(normalize);
+            document.querySelectorAll('[data-note]').forEach(b => b.setAttribute('aria-pressed', notes.includes(normalize(b.dataset.note))));
+            document.querySelectorAll('[data-who]').forEach(b => b.setAttribute('aria-pressed', b.dataset.who === item.userTag));
+        }
+
+        function commitEdit() {
+            if (!draft) {
+                saveCart();
+                renderOrder();
+            }
+            refreshEdit();
+        }
+
+        // Món có sẵn thì đã lưu theo từng thao tác, chỉ cần đóng; món ngoài thì giờ mới vào đơn
+        function finishEdit() {
+            const item = draft;
+            if (item && !item.name) {
+                $('f-error').hidden = false;
+                $('f-name').focus();
+                return;
+            }
+            closeDialog($('edit'));
+            draft = null;
+            if (item) addItem(item);
+        }
+
+        const splitNotes = s => s.split(',').map(x => x.trim()).filter(Boolean);
+
+        function toggleNote(note) {
+            const item = editItem();
+            let parts = splitNotes(item.note);
+            const has = parts.some(p => normalize(p) === normalize(note));
+            parts = has ? parts.filter(p => normalize(p) !== normalize(note)) : [...parts, note];
+            const text = parts.map((p, i) => i ? p.charAt(0).toLowerCase() + p.slice(1) : p.charAt(0).toUpperCase() + p.slice(1)).join(', ');
+            item.note = $('f-note').value = text;
+            fitText();
+            commitEdit();
+        }
+
+        // Những người đã có tên trong các đơn đang mở, để khỏi gõ lại
+        function knownPeople() {
+            const names = Object.keys(shopsData)
+                .flatMap(id => id === currentShopId ? currentOrder : readCart(id))
+                .map(o => o.userTag).filter(Boolean);
+            return [...new Set(names)].slice(-8);
+        }
+
+        // Ô nhiều dòng tự cao theo chữ
+        function fitText() {
+            ['f-name', 'f-note'].forEach(id => {
+                const el = $(id);
+                el.style.height = 'auto';
+                el.style.height = el.scrollHeight + 'px';
             });
         }
 
-        function closeDialog(result) {
-            document.getElementById('dialog').classList.remove('open');
-            const r = dialogResolve;
-            dialogResolve = null;
-            if (r) r(result);
+        /* ----- Xóa hết, lời báo ----- */
+        function askClear() {
+            const n = countItems(currentOrder);
+            if (!n) return;
+            $('ask-title').textContent = `Xóa hết ${n} món?`;
+            $('ask-text').textContent = `Đơn ${shopsData[currentShopId].name} sẽ trống và không lấy lại được.`;
+            openDialog($('ask'));
         }
 
-        function dialogOk() {
-            closeDialog(dialogWithInput ? document.getElementById('dialog-input').value : true);
+        function clearAll() {
+            closeDialog($('ask'));
+            currentOrder = [];
+            saveCart();
+            renderOrder();
+            closeOrder();
         }
 
-        const askConfirm = (title, message, okLabel = 'OK', danger = false) =>
-            openDialog({title, message, okLabel, danger}).then(v => v === true);
-        const askInput = (title, value = '', numeric = false) =>
-            openDialog({title, input: true, value, numeric});
+        let noticeTimer = 0;
 
-        async function addCustomItem() {
-            const name = await askInput('Tên món ngoài menu');
-            if (!name || !name.trim()) return;
-            const priceStr = await askInput('Giá tiền (đ)', '25000', true);
-            if (priceStr === null) return;
-            const price = parseInt(priceStr.replace(/\D/g, '')) || 0;
-            addToOrder(name.trim(), price);
+        function notify(text) {
+            $('notice').textContent = text;
+            $('notice').classList.add('show');
+            clearTimeout(noticeTimer);
+            noticeTimer = setTimeout(() => $('notice').classList.remove('show'), 2600);
         }
 
-        function saveCartToStorage() {
-            localStorage.setItem(shopsData[currentShopId].storageKey, JSON.stringify(currentOrder));
-        }
-
-        function renderOrder() {
-            const list = document.getElementById('order-list');
-            let total = 0, totalQty = 0, totalPaid = 0;
-
-            const ICON_PENCIL = '<svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>';
-            const ICON_TRASH = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>';
-
-            if (currentOrder.length === 0) {
-                list.innerHTML = '<div class="cart-empty">Chưa có món nào.<br>Chọn món ở menu để thêm vào đơn.</div>';
-            } else {
-                list.innerHTML = currentOrder.map((item, index) => {
-                    const toppingPerItem = item.toppings.reduce((sum, t) => sum + t.price, 0);
-                    const itemTotal = (item.price + toppingPerItem) * item.qty;
-                    total += itemTotal;
-                    totalQty += item.qty;
-                    if (item.isPaid) totalPaid += itemTotal;
-
-                    const toppingChips = item.toppings
-                        .map(t => `<span class="oi-topping">${esc(t.name)} +${t.price / 1000}k</span>`).join('');
-
-                    return `
-                    <div class="order-item ${item.isPaid ? 'paid' : ''}">
-                        <div class="oi-head">
-                            <div class="oi-name">${esc(fullName(item))}<button class="oi-name-btn" onclick="editItemName(${index})" aria-label="Sửa tên món">${ICON_PENCIL}</button></div>
-                            <div class="oi-total">${itemTotal.toLocaleString('vi-VN')}đ</div>
+        /* ----- Ảnh bill ----- */
+        function buildBill(showPrice) {
+            const now = new Date();
+            const two = n => String(n).padStart(2, '0');
+            const total = currentOrder.reduce((sum, o) => sum + lineTotal(o), 0);
+            const bill = document.createElement('div');
+            bill.className = 'bill';
+            bill.innerHTML = `
+                <div class="bill-head">
+                    <div class="bill-shop">${esc(shopsData[currentShopId].name)}</div>
+                    <div class="bill-when">${countItems(currentOrder)} món<br>${two(now.getHours())}:${two(now.getMinutes())}, ${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()}</div>
+                </div>
+                ${currentOrder.map((item, i) => {
+                    const {group, name} = nameParts(item);
+                    return `<div class="bill-item">
+                        <div class="bill-frame"><b></b><i></i><i></i><i></i><i></i></div>
+                        <div class="bill-no">${i + 1}</div>
+                        <div class="bill-text">
+                            <div class="bill-name">${group ? esc(group) + ' – ' : ''}${nameHTML(name)}</div>
+                            ${item.toppings.length ? `<div>+ ${item.toppings.map(t => esc(t.name)).join(', ')}</div>` : ''}
+                            ${item.note ? `<div>Ghi chú: <b>${esc(item.note)}</b></div>` : ''}
+                            ${item.userTag ? `<div class="bill-who">Người đặt: <span class="hand">${esc(item.userTag)}</span></div>` : ''}
                         </div>
-                        <div class="oi-meta">
-                            <button class="oi-price" onclick="editItemPrice(${index})" aria-label="Sửa đơn giá">${item.price.toLocaleString('vi-VN')}đ ${ICON_PENCIL}</button>
-                            ${toppingChips}
-                        </div>
-                        <input type="text" class="oi-note" placeholder="Ghi chú: ít đường, ít đá…" value="${esc(item.note)}" onchange="updateNote(${index}, this.value)">
-                        <div class="oi-actions">
-                            <button class="chip ${item.toppings.length ? 'on-topping' : ''}" onclick="openToppingModal(${index})">${item.toppings.length ? 'Topping (' + item.toppings.length + ')' : '+ Topping'}</button>
-                            <button class="chip ${item.userTag ? 'on-person' : ''}" onclick="updateUserTag(${index})">${item.userTag ? '👤 ' + esc(item.userTag) : '+ Người đặt'}</button>
-                            <button class="chip ${item.isPaid ? 'paid' : ''}" onclick="toggleItemPaid(${index}, ${!item.isPaid})">${item.isPaid ? '✓ Đã thu' : 'Chưa thu'}</button>
-                            <div class="qty-controls">
-                                <button class="btn-qty ${item.qty === 1 ? 'danger' : ''}" onclick="updateQty(${index}, -1)" aria-label="Giảm">${item.qty === 1 ? ICON_TRASH : '−'}</button>
-                                <span class="qty-num">${item.qty}</span>
-                                <button class="btn-qty" onclick="updateQty(${index}, 1)" aria-label="Tăng">+</button>
-                            </div>
+                        <div class="bill-side">
+                            <div class="bill-qty">x${item.qty}</div>
+                            ${showPrice ? `<div class="bill-price">${money(lineTotal(item))}</div>` : ''}
                         </div>
                     </div>`;
-                }).join('');
-            }
-
-            document.getElementById('cart-badge').innerText = totalQty;
-            refreshMenuBadges();
-            document.getElementById('bill-sub').innerText = shopsData[currentShopId].name + ' · ' + totalQty + ' món';
-            document.getElementById('total-price').innerText = total.toLocaleString('vi-VN') + 'đ';
-            document.getElementById('total-paid').innerText = totalPaid.toLocaleString('vi-VN') + 'đ';
-            document.getElementById('total-remain').innerText = (total - totalPaid).toLocaleString('vi-VN') + 'đ';
-            document.getElementById('total-paid-row').style.display = totalPaid > 0 ? 'flex' : 'none';
+                }).join('')}
+                ${showPrice ? `<div class="bill-total">Tổng cộng<b>${money(total)}</b></div>` : ''}`;
+            return bill;
         }
 
-        function updateQty(index, delta) {
-            currentOrder[index].qty += delta;
-            if (currentOrder[index].qty <= 0) currentOrder.splice(index, 1);
-            saveCartToStorage();
-            renderOrder();
-        }
-
-        function updateNote(index, val) {
-            currentOrder[index].note = val;
-            saveCartToStorage();
-        }
-
-        function toggleItemPaid(index, checked) {
-            currentOrder[index].isPaid = checked;
-            saveCartToStorage();
-            renderOrder();
-        }
-
-        async function updateUserTag(index) {
-            const user = await askInput('Tên người đặt món này', currentOrder[index] ? currentOrder[index].userTag || '' : '');
-            if (user !== null && currentOrder[index]) {
-                currentOrder[index].userTag = user.trim();
-                saveCartToStorage();
-                renderOrder();
-            }
-        }
-
-        async function editItemName(index) {
-            const item = currentOrder[index];
-            const input = await askInput('Sửa tên món', fullName(item));
-            if (input === null || !currentOrder[index]) return;
-            const name = input.trim();
-            if (!name) return;
-            // Tên tự sửa là tên cuối cùng: bỏ danh mục để không bị ghép tiền tố lần nữa
-            currentOrder[index].name = name;
-            currentOrder[index].cat = '';
-            saveCartToStorage();
-            renderOrder();
-        }
-
-        async function editItemPrice(index) {
-            const input = await askInput('Sửa đơn giá (đ)', String(currentOrder[index].price), true);
-            if (input !== null && currentOrder[index]) {
-                currentOrder[index].price = parseInt(input.replace(/\D/g, '')) || 0;
-                saveCartToStorage();
-                renderOrder();
-            }
-        }
-
-        function openToppingModal(index) {
-            activeItemIndex = index;
-            const item = currentOrder[index];
-            const shopToppings = shopsData[currentShopId].toppings || [];
-
-            updateToppingTitle();
-            document.getElementById('topping-options-list').innerHTML = shopToppings.map((t, ti) => {
-                const on = item.toppings.some(x => x.name === t.name);
-                return `
-                    <label class="topping-row ${on ? 'on' : ''}">
-                        <input type="checkbox" ${on ? 'checked' : ''} onchange="toggleToppingItem(${ti}, this.checked, this)">
-                        <span class="t-name">${esc(t.name)}</span>
-                        <span class="t-price">+${t.price.toLocaleString('vi-VN')}đ</span>
-                    </label>
-                `;
-            }).join('');
-
-            document.getElementById('topping-modal').classList.add('open');
-        }
-
-        function updateToppingTitle() {
-            const item = currentOrder[activeItemIndex];
-            if (!item) return;
-            document.getElementById('topping-modal-title').innerText =
-                fullName(item) + (item.toppings.length ? ' · đã chọn ' + item.toppings.length : '');
-        }
-
-        function toggleToppingItem(ti, isChecked, el) {
-            const t = shopsData[currentShopId].toppings[ti];
-            const item = currentOrder[activeItemIndex];
-            if (isChecked) {
-                if (!item.toppings.some(x => x.name === t.name)) item.toppings.push({name: t.name, price: t.price});
-            } else {
-                item.toppings = item.toppings.filter(x => x.name !== t.name);
-            }
-            if (el) el.closest('.topping-row').classList.toggle('on', isChecked);
-            updateToppingTitle();
-            saveCartToStorage();
-            renderOrder();
-        }
-
-        function closeToppingModal() {
-            document.getElementById('topping-modal').classList.remove('open');
-        }
-
-        function toggleBillModal(open) {
-            const modal = document.getElementById('bill-modal');
-            if (open) modal.classList.add('open');
-            else modal.classList.remove('open');
-        }
-
-        async function clearAll() {
-            if (currentOrder.length === 0) {
-                showToast('Giỏ hàng đang trống');
+        async function downloadBill() {
+            if (!currentOrder.length) return;
+            if (!window.html2canvas) {
+                notify('Chưa tải được công cụ tạo ảnh. Kiểm tra mạng rồi tải lại trang.');
                 return;
             }
-            const ok = await askConfirm('Xóa hết món?', 'Toàn bộ đơn của quán ' + shopsData[currentShopId].name + ' sẽ bị xóa.', 'Xóa hết', true);
-            if (!ok) return;
-            currentOrder = [];
-            saveCartToStorage();
-            renderOrder();
-            toggleBillModal(false);
-        }
-
-        function contactZalo() {
-            const phone = shopsData[currentShopId].phone;
-            if (phone) window.open(`https://zalo.me/${phone}`, '_blank');
-        }
-
-        function downloadFullBill() {
-            if (currentOrder.length === 0) {
-                showToast('Giỏ hàng đang trống');
-                return;
-            }
-
-            const showPrice = document.getElementById('toggle-print-price').checked;
-            const shop = shopsData[currentShopId];
-
-            const temp = document.createElement('div');
-            temp.style.position = 'absolute';
-            temp.style.left = '-9999px';
-            temp.style.width = '360px';
-            temp.style.background = '#fff';
-            temp.style.padding = '20px';
-            temp.style.fontFamily = 'sans-serif';
-
-            let itemsHTML = '';
-            let total = 0;
-
-            currentOrder.forEach((item, i) => {
-                const toppingTotal = item.toppings.reduce((sum, t) => sum + t.price, 0);
-                const itemTotal = (item.price + toppingTotal) * item.qty;
-                total += itemTotal;
-
-                itemsHTML += `
-                    <div style="padding: 8px 0; border-bottom: 1px dashed #ccc; display: flex; justify-content: space-between;">
-                        <div>
-                            <b>${i + 1}. ${esc(fullName(item))}</b> x${item.qty}
-                            ${item.toppings.length ? `<div style="font-size: 11px; color: #e67e22;">+ Topping: ${item.toppings.map(t => t.name).join(', ')}</div>` : ''}
-                            ${item.note ? `<div style="font-size: 11px; color: #666;">📝Ghi chú: ${item.note}</div>` : ''}
-                            ${item.userTag ? `<div style="font-size: 11px; color: #0984e3;">👤Người đặt: ${item.userTag}</div>` : ''}
-                        </div>
-                        ${showPrice ? `<span style="font-weight: bold;">${itemTotal.toLocaleString('vi-VN')}đ</span>` : ''}
-                    </div>
-                `;
-            });
-
-            temp.innerHTML = `
-                ${itemsHTML}
-                ${showPrice ? `
-                    <div style="margin-top: 15px; border-top: 2px solid #000; padding-top: 5px; display: flex; justify-content: space-between; font-size: 16px; font-weight: bold;">
-                        <span>TỔNG CỘNG:</span>
-                        <span style="color: #e67e22;">${total.toLocaleString('vi-VN')}đ</span>
-                    </div>
-                ` : ''}
-            `;
-
-            document.body.appendChild(temp);
-
-            html2canvas(temp, {scale: 2}).then(canvas => {
+            const btn = $('btn-bill');
+            btn.disabled = true;
+            btn.textContent = 'Đang tạo ảnh…';
+            const bill = buildBill($('toggle-print-price').checked);
+            document.body.appendChild(bill);
+            try {
+                // Chờ phông chữ, tối đa 3 giây rồi vẽ bằng phông có sẵn
+                const people = currentOrder.map(o => o.userTag).join('');
+                await Promise.race([
+                    Promise.all([
+                        document.fonts.load('800 26px "Paytone One"', 'Aạ'),
+                        document.fonts.load('500 16px "Signika"', 'Aạ'),
+                        document.fonts.load('700 16px "Signika"', 'Aạ'),
+                        people && document.fonts.load('400 17px "Playwrite VN"', people)
+                    ]).catch(() => {}),
+                    new Promise(done => setTimeout(done, 3000))
+                ]);
+                // Đơn quá dài thì giảm độ nét để điện thoại vẽ nổi
+                const scale = bill.offsetHeight > 2600 ? 2 : 3;
+                const canvas = await html2canvas(bill, {scale, backgroundColor: themeOf(currentShopId).c, logging: false});
                 const link = document.createElement('a');
-                link.download = `Bill_${shop.name}_${Date.now()}.png`;
+                link.download = `Bill_${shopsData[currentShopId].name}_${Date.now()}.png`;
                 link.href = canvas.toDataURL('image/png');
                 link.click();
-                document.body.removeChild(temp);
-            });
+                notify('Đã tải ảnh bill về máy');
+            } catch (e) {
+                notify('Chưa tạo được ảnh bill. Thử mở trang bằng Chrome hoặc Safari.');
+            } finally {
+                bill.remove();
+                btn.disabled = !currentOrder.length;
+                btn.textContent = 'Tải ảnh bill';
+            }
         }
 
-        window.onload = initApp;
+        /* ----- Nối các nút ----- */
+        function bindEvents() {
+            // Menu: chạm cả dòng là thêm, nút trừ thì bớt
+            $('list').addEventListener('scroll', onListScroll, {passive: true});
+            $('list').addEventListener('click', e => {
+                const row = e.target.closest('.dish-row');
+                if (!row) return;
+                const menu = shopsData[currentShopId].menu;
+                const cat = Object.keys(menu)[row.dataset.cat];
+                const item = menu[cat][row.dataset.idx];
+                if (e.target.closest('.minus')) takeOne(item.name, cat);
+                else addItem(blankItem(item.name, item.price, cat));
+            });
+
+            const input = $('menu-search');
+            input.addEventListener('input', () => {
+                $('list').scrollTop = 0;
+                applySearch();
+            });
+            input.addEventListener('focus', () => { input.select(); syncSearchMode(); });
+            input.addEventListener('blur', syncSearchMode);
+            input.addEventListener('keydown', e => {
+                if (e.key === 'Enter') input.blur();
+                if (e.key === 'Escape') { input.value = ''; applySearch(); input.blur(); }
+            });
+            $('search-clear').addEventListener('click', () => {
+                input.value = '';
+                applySearch();
+                input.focus();
+            });
+
+            $('btn-shops').addEventListener('click', () => openDialog($('shops')));
+            $('btn-order').addEventListener('click', openOrder);
+            $('btn-close-order').addEventListener('click', closeOrder);
+            $('btn-clear').addEventListener('click', askClear);
+            $('ask-yes').addEventListener('click', clearAll);
+            $('btn-bill').addEventListener('click', downloadBill);
+            $('fresh').addEventListener('click', () => openEdit(currentOrder.length - 1));
+
+            // Các nút xuất hiện ở nhiều nơi
+            document.addEventListener('click', e => {
+                const el = e.target.closest('[data-act], [data-shop], [data-goto]');
+                if (!el) return;
+                if (el.dataset.shop) {
+                    switchShop(el.dataset.shop);
+                    if ($('shops').open) closeDialog($('shops'));
+                } else if (el.dataset.goto) {
+                    goToCat(+el.dataset.goto);
+                } else if (el.dataset.act === 'custom') {
+                    openCustom(el.dataset.name);
+                } else if (el.dataset.act === 'close-dialog') {
+                    closeDialog(el.closest('dialog'));
+                }
+            });
+
+            // Từng nhãn trong đơn
+            $('order-list').addEventListener('click', e => {
+                const el = e.target.closest('[data-act]');
+                if (!el) return;
+                const index = +el.closest('.tem').dataset.index;
+                const act = el.dataset.act;
+                if (act === 'edit') openEdit(index);
+                if (act === 'who') openEdit(index, true);
+                if (act === 'less') changeQty(index, -1);
+                if (act === 'more') changeQty(index, 1);
+                if (act === 'paid') togglePaid(index);
+            });
+
+            // Phiếu sửa món
+            $('f-name').addEventListener('input', () => {
+                const item = editItem(), name = $('f-name').value.trim();
+                fitText();
+                $('f-error').hidden = true;
+                if (!name && !draft) return; // xóa trắng thì giữ tên cũ
+                if (name === fullName(item)) return;
+                // Tên tự sửa là tên cuối cùng: bỏ nhóm để không bị ghép tên nhóm lần nữa
+                item.name = name;
+                item.cat = '';
+                commitEdit();
+            });
+            $('f-name').addEventListener('blur', () => {
+                if (!$('f-name').value.trim() && editItem()) $('f-name').value = fullName(editItem());
+            });
+            $('f-price').addEventListener('focus', () => { $('f-price').value = editItem().price || ''; $('f-price').select(); });
+            $('f-price').addEventListener('input', () => { editItem().price = digits($('f-price').value); commitEdit(); });
+            $('f-price').addEventListener('blur', () => { if (editItem()) $('f-price').value = money(editItem().price); });
+            $('f-note').addEventListener('input', () => { editItem().note = $('f-note').value.trim(); fitText(); commitEdit(); });
+            $('f-who').addEventListener('input', () => { editItem().userTag = $('f-who').value.trim(); commitEdit(); });
+            // Enter: trên điện thoại thì hạ bàn phím, trên máy tính thì xong luôn
+            ['f-name', 'f-price', 'f-note', 'f-who'].forEach(id => $(id).addEventListener('keydown', e => {
+                if (e.key !== 'Enter' || e.isComposing) return;
+                e.preventDefault();
+                if (matchMedia('(pointer: fine)').matches) finishEdit();
+                else e.target.blur();
+            }));
+
+            $('note-chips').addEventListener('click', e => {
+                const b = e.target.closest('[data-note]');
+                if (b) toggleNote(b.dataset.note);
+            });
+            $('who-chips').addEventListener('click', e => {
+                const b = e.target.closest('[data-who]');
+                if (!b) return;
+                const item = editItem();
+                item.userTag = $('f-who').value = item.userTag === b.dataset.who ? '' : b.dataset.who;
+                commitEdit();
+            });
+            $('top-list').addEventListener('change', e => {
+                const t = shopsData[currentShopId].toppings[e.target.dataset.topping];
+                const item = editItem();
+                item.toppings = item.toppings.filter(x => x.name !== t.name);
+                if (e.target.checked) item.toppings.push({name: t.name, price: t.price});
+                commitEdit();
+            });
+            $('edit-step').addEventListener('click', e => {
+                const el = e.target.closest('[data-act]');
+                if (!el) return;
+                const item = editItem();
+                item.qty += el.dataset.act === 'more' ? 1 : -1;
+                if (item.qty <= 0) {
+                    currentOrder.splice(editIndex, 1);
+                    saveCart();
+                    renderOrder();
+                    closeDialog($('edit'));
+                    return;
+                }
+                commitEdit();
+                $('edit-step').querySelector(`[data-key="${el.dataset.key}"]`).focus({preventScroll: true});
+            });
+            $('edit-done').addEventListener('click', finishEdit);
+            $('edit').addEventListener('close', () => { draft = null; editIndex = -1; });
+
+            // Chạm ra ngoài hộp thoại thì đóng
+            document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => {
+                if (e.target === d) closeDialog(d);
+            }));
+
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && !document.querySelector('dialog[open]')) closeOrder();
+            });
+            wide.addEventListener('change', syncPanels);
+            document.body.addEventListener('touchstart', () => {}, {passive: true}); // để iPhone hiện hiệu ứng khi chạm
+        }
+
+        function initApp() {
+            bindEvents();
+            const saved = store.get(LAST_SHOP_KEY);
+            switchShop(shopsData[saved] ? saved : Object.keys(shopsData)[0]);
+            syncPanels();
+            void document.body.offsetWidth;
+            document.documentElement.classList.remove('boot');
+        }
+
+        initApp();
     </script>
 </body>
 
