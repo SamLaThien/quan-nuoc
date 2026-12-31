@@ -2618,9 +2618,23 @@
             $('wall').innerHTML = html;
         }
 
+        /* Link thẳng tới từng quán: thêm # và tên quán không dấu vào cuối link web, vd ...#quao, ...#tuyen-be */
+        const shopLink = shopId => normalize(shopsData[shopId].name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+        // Gõ #tuyen-be, #tuyenbe hay #Tuyền Bé đều ra đúng quán; link lạ thì trả về rỗng
+        function shopFromLink() {
+            const bare = s => normalize(s).replace(/[^a-z0-9]/g, '');
+            let text = location.hash.slice(1);
+            try { text = decodeURIComponent(text); } catch (e) { /* link gõ sai mã thì dùng nguyên chữ */ }
+            const want = bare(text);
+            return want ? Object.keys(shopsData).find(id => bare(shopsData[id].name) === want) || '' : '';
+        }
+
         function switchShop(shopId) {
             currentShopId = shopId;
             store.set(LAST_SHOP_KEY, shopId);
+            // Link trên thanh địa chỉ luôn là link của quán đang mở, chép ra gửi được ngay
+            try { history.replaceState(null, '', '#' + shopLink(shopId)); } catch (e) { /* khung xem trước không cho đổi link */ }
             const shop = shopsData[shopId];
 
             const theme = themeOf(shopId);
@@ -3289,14 +3303,23 @@
             document.addEventListener('keydown', e => {
                 if (e.key === 'Escape' && !document.querySelector('dialog[open]')) closeOrder();
             });
+            // Đang mở trang mà bấm link của quán khác
+            window.addEventListener('hashchange', () => {
+                const id = shopFromLink();
+                if (!id || id === currentShopId) return;
+                document.querySelectorAll('dialog[open]').forEach(closeDialog);
+                closeOrder();
+                switchShop(id);
+            });
             wide.addEventListener('change', syncPanels);
             document.body.addEventListener('touchstart', () => {}, {passive: true}); // để iPhone hiện hiệu ứng khi chạm
         }
 
         function initApp() {
             bindEvents();
+            // Có link quán thì mở đúng quán đó, không thì mở quán xem lần trước
             const saved = store.get(LAST_SHOP_KEY);
-            switchShop(shopsData[saved] ? saved : Object.keys(shopsData)[0]);
+            switchShop(shopFromLink() || (shopsData[saved] ? saved : Object.keys(shopsData)[0]));
             syncPanels();
             void document.body.offsetWidth;
             document.documentElement.classList.remove('boot');
