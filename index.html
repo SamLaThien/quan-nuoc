@@ -1466,125 +1466,57 @@
             transform: translate(-50%, 0);
         }
 
-        /* ===== ẢNH BILL GỬI QUÁN ===== */
+        /* ===== ẢNH BILL GỬI QUÁN: nền trắng, gọn, dễ đọc ===== */
         .bill {
             position: absolute;
             left: -9999px;
             top: 0;
-            width: 400px;
-            padding: 14px 12px 12px;
-            background: var(--c);
-            color: var(--on);
+            width: 360px;
+            padding: 20px;
+            background: #fff;
+            color: #2d3436;
+            font: 400 16px/normal sans-serif;
         }
 
-        .bill-head {
+        .bill-item,
+        .bill-total {
             display: flex;
-            align-items: flex-end;
             justify-content: space-between;
-            padding: 0 6px 12px;
-        }
-
-        .bill-shop {
-            font: 800 26px/1.3 var(--f-sign);
-        }
-
-        .bill-when {
-            text-align: right;
-            font-size: 15px;
-            line-height: 1.35;
+            gap: 6px;
         }
 
         .bill-item {
-            position: relative;
-            display: flex;
-            gap: 6px;
-            margin-top: 7px;
-            padding: 14px 18px 14px 15px;
-            border-radius: 6px;
-            background: var(--paper);
-            color: var(--ink);
-        }
-
-        /* Khung vẽ bằng phần tử thật vì html2canvas không vẽ được khung bằng nền như .nhan */
-        .bill-frame {
-            position: absolute;
-            inset: 5px;
-            overflow: hidden;
-        }
-
-        .bill-frame b {
-            position: absolute;
-            inset: 0;
-            border: 1.2px solid var(--c);
-        }
-
-        .bill-frame i {
-            position: absolute;
-            width: 14px;
-            height: 14px;
-            border: 1.2px solid var(--c);
-            border-radius: 50%;
-            background: var(--paper);
-        }
-
-        .bill-frame i:nth-of-type(1) { left: -7px; top: -7px; }
-        .bill-frame i:nth-of-type(2) { right: -7px; top: -7px; }
-        .bill-frame i:nth-of-type(3) { left: -7px; bottom: -7px; }
-        .bill-frame i:nth-of-type(4) { right: -7px; bottom: -7px; }
-
-        .bill-no {
-            width: 24px;
-            font: 800 18px/1.3 var(--f-sign);
-        }
-
-        .bill-text {
-            flex: 1;
-            font-size: 16px;
+            padding: 8px 0;
+            border-bottom: 1px dashed #ccc;
             overflow-wrap: anywhere;
         }
 
-        .bill-name {
-            font-size: 18px;
-            font-weight: 400;
-        }
-
-        .bill-name b {
+        .bill b {
             font-weight: 700;
         }
 
-        .bill-who {
-            margin-top: 4px;
-            line-height: 32px;
+        .bill-item > b,
+        .bill-total b {
+            flex: none;
         }
 
-        .bill-who .hand {
-            font-size: 17px;
+        .bill-item small {
+            display: block;
+            font-size: 11px;
         }
 
-        .bill-side {
-            text-align: right;
-        }
-
-        .bill-qty {
-            font: 800 20px/1.2 var(--f-sign);
-        }
-
-        .bill-price {
-            margin-top: 2px;
-            white-space: nowrap;
-        }
+        .bill-top { color: #e67e22; }
+        .bill-note { color: #666; }
+        .bill-who { color: #0984e3; }
 
         .bill-total {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 14px 6px 4px;
-            font-size: 18px;
-            font-weight: 600;
+            margin-top: 15px;
+            padding-top: 5px;
+            border-top: 2px solid #000;
         }
 
-        .bill-total b {
-            font: 800 26px/1.2 var(--f-sign);
+        .bill-total b:last-child {
+            color: #e67e22;
         }
 
         /* ===== ĐIỆN THOẠI: Ô TÌM MỞ RỘNG KHI ĐANG GÕ ===== */
@@ -3172,34 +3104,19 @@
 
         /* ----- Ảnh bill ----- */
         function buildBill(showPrice) {
-            const now = new Date();
-            const two = n => String(n).padStart(2, '0');
             const total = currentOrder.reduce((sum, o) => sum + lineTotal(o), 0);
             const bill = document.createElement('div');
             bill.className = 'bill';
-            bill.innerHTML = `
-                <div class="bill-head">
-                    <div class="bill-shop">${esc(shopsData[currentShopId].name)}</div>
-                    <div class="bill-when">${countItems(currentOrder)} món<br>${two(now.getHours())}:${two(now.getMinutes())}, ${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()}</div>
-                </div>
-                ${currentOrder.map((item, i) => {
-                    const {group, name} = nameParts(item);
-                    return `<div class="bill-item">
-                        <div class="bill-frame"><b></b><i></i><i></i><i></i><i></i></div>
-                        <div class="bill-no">${i + 1}</div>
-                        <div class="bill-text">
-                            <div class="bill-name">${group ? esc(group) + ' – ' : ''}${nameHTML(name)}</div>
-                            ${item.toppings.length ? `<div>+ ${item.toppings.map(t => esc(t.name)).join(', ')}</div>` : ''}
-                            ${item.note ? `<div>Ghi chú: <b>${esc(item.note)}</b></div>` : ''}
-                            ${item.userTag ? `<div class="bill-who">Người đặt: <span class="hand">${esc(item.userTag)}</span></div>` : ''}
-                        </div>
-                        <div class="bill-side">
-                            <div class="bill-qty">x${item.qty}</div>
-                            ${showPrice ? `<div class="bill-price">${money(lineTotal(item))}</div>` : ''}
-                        </div>
-                    </div>`;
-                }).join('')}
-                ${showPrice ? `<div class="bill-total">Tổng cộng<b>${money(total)}</b></div>` : ''}`;
+            bill.innerHTML = currentOrder.map((item, i) => `<div class="bill-item">
+                    <div>
+                        <b>${i + 1}. ${esc(fullName(item))}</b> x${item.qty}
+                        ${item.toppings.length ? `<small class="bill-top">+ Topping: ${item.toppings.map(t => esc(t.name)).join(', ')}</small>` : ''}
+                        ${item.note ? `<small class="bill-note">📝Ghi chú: ${esc(item.note)}</small>` : ''}
+                        ${item.userTag ? `<small class="bill-who">👤Người đặt: ${esc(item.userTag)}</small>` : ''}
+                    </div>
+                    ${showPrice ? `<b>${money(lineTotal(item))}</b>` : ''}
+                </div>`).join('')
+                + (showPrice ? `<div class="bill-total"><b>TỔNG CỘNG:</b><b>${money(total)}</b></div>` : '');
             return bill;
         }
 
@@ -3215,20 +3132,9 @@
             const bill = buildBill($('toggle-print-price').checked);
             document.body.appendChild(bill);
             try {
-                // Chờ phông chữ, tối đa 3 giây rồi vẽ bằng phông có sẵn
-                const people = currentOrder.map(o => o.userTag).join('');
-                await Promise.race([
-                    Promise.all([
-                        document.fonts.load('800 26px "Paytone One"', 'Aạ'),
-                        document.fonts.load('500 16px "Signika"', 'Aạ'),
-                        document.fonts.load('700 16px "Signika"', 'Aạ'),
-                        people && document.fonts.load('400 17px "Playwrite VN"', people)
-                    ]).catch(() => {}),
-                    new Promise(done => setTimeout(done, 3000))
-                ]);
                 // Đơn quá dài thì giảm độ nét để điện thoại vẽ nổi
                 const scale = bill.offsetHeight > 2600 ? 2 : 3;
-                const canvas = await html2canvas(bill, {scale, backgroundColor: themeOf(currentShopId).c, logging: false});
+                const canvas = await html2canvas(bill, {scale, backgroundColor: '#ffffff', logging: false});
                 const link = document.createElement('a');
                 link.download = `Bill_${shopsData[currentShopId].name}_${Date.now()}.png`;
                 link.href = canvas.toDataURL('image/png');
